@@ -12,7 +12,7 @@ colors:
   cyan-mist: "#F0FAFA"         # very light cyan surface
   secondary: "#E97817"         # JanaSagar orange: highlights and accents
   secondary-strong: "#A94F08"  # accessible orange action/text variant
-  on-secondary: "#FFFFFF"
+  on-secondary: "#18343B"       # dark ink: white on #E97817 is only 2.93:1
   orange-soft: "#FFF0E3"       # soft orange surface; use dark text on it
   canvas: "#F8FBFC"
   surface: "#FFFFFF"
@@ -23,17 +23,21 @@ colors:
   ink-secondary: "#526D74"     # supporting text on light surfaces
   on-dark: "#F2F8F8"
   fog: "#B8C9CC"
-  slate: "#6B8085"
+  slate: "#5A7077"               # 5.2:1 on white; the old #6B8085 was 4.16:1
   border: "#DCE8EA"
   border-strong: "#B9CDD1"
   focus: "#087F8B"
+  error: "#B3261E"             # 6.5:1 on white; always paired with text and an icon
+  error-soft: "#FDECEA"
+  success: "#0F6B3A"           # 6.6:1 on white; always paired with text and an icon
+  success-soft: "#E6F4EC"
 
 typography:
   display:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
     fontSize: 52px
     fontWeight: 500
-    lineHeight: 1.1
+    lineHeight: 1.3
     letterSpacing: 0
   stat:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
@@ -45,19 +49,19 @@ typography:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
     fontSize: 42px
     fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: 0.2px
+    lineHeight: 1.3
+    letterSpacing: 0
   heading-2:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
     fontSize: 28px
     fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: 0.1px
+    lineHeight: 1.3
+    letterSpacing: 0
   lead:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
     fontSize: 24px
     fontWeight: 400
-    lineHeight: 1.3
+    lineHeight: 1.5
     letterSpacing: 0
   body-lg:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
@@ -75,7 +79,7 @@ typography:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
     fontSize: 16px
     fontWeight: 500
-    lineHeight: 1.2
+    lineHeight: 1.3
     letterSpacing: 0
   ui-sm:
     fontFamily: "Inter, 'Noto Sans Devanagari', sans-serif"
@@ -318,7 +322,7 @@ The design must support both English and Nepali content. Use Inter with Noto San
 - One clear primary action colour: JanaSagar cyan (`{colors.primary}`).
 - Orange (`{colors.secondary}`) used as a distinctive accent, not as a competing primary colour.
 - Deep teal navigation/footer treatments only where stronger contrast is useful; avoid a dark homepage theme.
-- Inter + Noto Sans Devanagari typography with the source hierarchy and generous line-height.
+- Inter + Noto Sans Devanagari typography with a clear hierarchy and generous line-height.
 - Softly rounded cards (`{rounded.md}`) with generous `{spacing.xxl}` padding and subtle borders rather than heavy shadows.
 - Calm page rhythm: clean navigation → welcoming hero → service and savings cards → trust/information sections → clear CTA → deep-teal footer.
 
@@ -332,7 +336,7 @@ The design must support both English and Nepali content. Use Inter with Noto San
 - **JanaSagar Orange** (`{colors.secondary}` — #E97817): brand highlights, small emphasis marks, notice accents and decorative details.
 - **Strong Orange** (`{colors.secondary-strong}` — #A94F08): readable orange text or orange-filled action labels when needed.
 - **Soft Orange** (`{colors.orange-soft}` — #FFF0E3): secondary action backgrounds, notices and highlighted information. Use dark text on this surface.
-- **On Primary / On Secondary** (`{colors.on-primary}` / `{colors.on-secondary}`): white labels on sufficiently dark solid action colours.
+- **On Primary / On Secondary** (`{colors.on-primary}` / `{colors.on-secondary}`): white on cyan (4.75:1); dark ink on solid orange (4.5:1). Never put white on `{colors.secondary}`.
 
 ### Surface
 - **Canvas** (`{colors.canvas}` — #F8FBFC): default page background.
@@ -370,19 +374,23 @@ The design must support both English and Nepali content. Use Inter with Noto San
 | Token | Family | Size | Weight | Line Height | Letter Spacing | Use |
 |---|---|---:|---:|---:|---:|---|
 | `{typography.stat}` | Inter / Noto Sans Devanagari | 60px | 500 | 1.1 | 0 | Prominent figures and cooperative statistics |
-| `{typography.display}` | Inter / Noto Sans Devanagari | 52px | 500 | 1.1 | Homepage hero headline |
-| `{typography.heading-1}` | Inter / Noto Sans Devanagari | 42px | 500 | 1.15 | Main section headings |
-| `{typography.heading-2}` | Inter / Noto Sans Devanagari | 28px | 500 | 1.2 | Service-card and panel titles |
-| `{typography.lead}` | Inter / Noto Sans Devanagari | 24px | 400 | 1.3 | Introductory statements and quotes |
-| `{typography.body-lg}` | Inter / Noto Sans Devanagari | 18px | 400 | 1.5 | Hero support copy and card descriptions |
-| `{typography.body}` | Inter / Noto Sans Devanagari | 16px | 400 | 1.55 | Default body copy |
-| `{typography.ui}` | Inter / Noto Sans Devanagari | 16px | 500 | 1.2 | Buttons, navigation and form controls |
-| `{typography.ui-sm}` | Inter / Noto Sans Devanagari | 14px | 500 | 1.3 | Small controls, table labels and metadata |
-| `{typography.eyebrow}` | Inter / Noto Sans Devanagari | 13px | 600 | 1.2 | Short section labels and overlines |
-| `{typography.legal}` | Inter / Noto Sans Devanagari | 12px | 400 | 1.5 | Footer details and disclaimers |
+| `{typography.display}` | Inter / Noto Sans Devanagari | 52px | 500 | 1.3 | 0 | Homepage hero headline |
+| `{typography.heading-1}` | Inter / Noto Sans Devanagari | 42px | 500 | 1.3 | 0 | Main section headings |
+| `{typography.heading-2}` | Inter / Noto Sans Devanagari | 28px | 500 | 1.3 | 0 | Service-card and panel titles |
+| `{typography.lead}` | Inter / Noto Sans Devanagari | 24px | 400 | 1.5 | 0 | Introductory statements and quotes |
+| `{typography.body-lg}` | Inter / Noto Sans Devanagari | 18px | 400 | 1.5 | 0 | Hero support copy and card descriptions |
+| `{typography.body}` | Inter / Noto Sans Devanagari | 16px | 400 | 1.55 | 0 | Default body copy |
+| `{typography.ui}` | Inter / Noto Sans Devanagari | 16px | 500 | 1.3 | 0 | Buttons, navigation and form controls |
+| `{typography.ui-sm}` | Inter / Noto Sans Devanagari | 14px | 500 | 1.3 | 0 | Small controls, table labels and metadata |
+| `{typography.eyebrow}` | Inter / Noto Sans Devanagari | 13px | 600 | 1.2 | 0.6px | Short section labels and overlines (Latin only) |
+| `{typography.legal}` | Inter / Noto Sans Devanagari | 12px | 400 | 1.5 | 0 | Footer details and disclaimers |
+
 
 ### Principles
 - Preserve a distinct scale between hero, section, card and body text; do not flatten everything into one size.
+- Sizes are reference pixels. Implement them in `rem` so browser text-size settings are honoured, and scale display, heading-1 and stat with `clamp()` (max no more than 2.5× min).
+- Devanagari needs line-height of at least 1.3 for headings (matras above and below the line clip at 1.1) and must never get positive letter-spacing, which breaks conjuncts. Eyebrow tracking applies to Latin text only.
+- Never fix the height of an element that contains text. The heights in the component list are `min-height` values so text can reflow at 200% zoom and under WCAG 1.4.12 text spacing.
 - Use medium weights for headings and regular weights for paragraph copy. Avoid excessive bold text.
 - Maintain comfortable line-height, especially for Nepali text and longer explanations.
 - Use sentence case for navigation, buttons and section headings. Reserve uppercase for short eyebrow labels only.
@@ -562,6 +570,10 @@ Use consistent 12–16px corners for photographs and illustrations. Avoid mixing
 - Use semantic headings in order and meaningful labels for all form controls.
 - Ensure dropdowns and mobile menus work with keyboard and touch.
 - Do not rely on colour alone for selected, error, success or urgent states.
+- Focus: a 3px `{colors.focus}` outline with 3px offset on light surfaces (white on deep teal). Never remove it without a replacement.
+- Text on `{colors.cyan-soft}` uses `{colors.primary-strong}` or ink, never `{colors.primary}` (4.15:1).
+- Motion: no auto-playing movement without a pause control or `prefers-reduced-motion` fallback. The slogan marquee and carousel auto-advance must stop for reduced-motion users and pause on hover and focus.
+- Theme: light only. Declare `color-scheme: light` so form controls and scrollbars match.
 - Respect reduced-motion preferences; animations should be brief and non-essential.
 
 ## Do's and Don'ts
@@ -571,7 +583,7 @@ Use consistent 12–16px corners for photographs and illustrations. Avoid mixing
 - Use `{colors.secondary}` as a measured accent for recognition and emphasis.
 - Keep the default canvas light and use pale cyan/orange surfaces to create hierarchy.
 - Use deep teal for the footer or limited high-contrast areas, not as a default dark homepage theme.
-- Preserve the source spacing scale, typography hierarchy, rounded card patterns and responsive grid behavior.
+- Keep to the spacing scale, typography hierarchy, rounded card patterns and responsive grid behaviour defined here.
 - Keep cards distinct with a subtle fill or fine border rather than heavy shadows.
 - Keep financial figures, interest rates and institutional claims accurate and traceable to approved source material.
 - Test every layout in English and Nepali, including long Devanagari headings and labels.

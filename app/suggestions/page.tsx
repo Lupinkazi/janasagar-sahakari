@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { listTestimonials } from "@/lib/server/content";
+import { PageShell } from "../PageShell";
+import { ScrollReelTestimonials } from "./ScrollReelTestimonials";
+
+export const metadata: Metadata = { title: "अभिव्यक्ति | जनसागर सहकारी" };
+
+// Testimonials are managed in the admin panel, so they're read on every request.
+async function Testimonials() {
+  await connection();
+  const rows = await listTestimonials();
+  if (!rows.length) return <p className="page-placeholder">हाल कुनै अभिव्यक्ति छैन।</p>;
+  return (
+    <ScrollReelTestimonials
+      testimonials={rows.map((t) => ({
+        quote: t.quote,
+        author: t.role ? `${t.name} · ${t.role}` : t.name,
+        image: t.image,
+        alt: t.name,
+      }))}
+    />
+  );
+}
+
+export default function Page() {
+  return (
+    <PageShell pageId="testimonials" background="/about_us_bg.png" hidePlaceholder>
+      <section className="content-section testimonials-section" aria-label="अभिव्यक्ति">
+        <div className="content-section__inner">
+          <Suspense fallback={<div className="content-skeleton testimonials-skeleton" aria-hidden="true" />}>
+            <Testimonials />
+          </Suspense>
+        </div>
+      </section>
+    </PageShell>
+  );
+}

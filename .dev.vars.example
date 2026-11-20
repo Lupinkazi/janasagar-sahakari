@@ -1,0 +1,9 @@
+# Local copies of the Worker secrets for `next dev` / `npm run preview`.
+# Copy this file to .dev.vars (which git ignores) and fill in real values.
+# In production set them with `npx wrangler secret put <NAME>` instead.
+
+# The admin's Gmail address
+ADMIN_EMAIL=admin@gmail.com
+
+# Output of `npm run admin:hash` (the password itself is never stored)
+ADMIN_PASSWORD_HASH=pbkdf2-sha256$100000$...$...

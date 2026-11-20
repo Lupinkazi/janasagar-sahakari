@@ -1,0 +1,46 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "janasagar-sahakari",
+	"compatibility_date": "2026-11-18",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference service binding; the service name must match the worker name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "janasagar-sahakari"
+		}
+	],
+	"d1_databases": [
+		{
+			// Notices, gallery photos, admin sessions and login attempts.
+			// Create with `npx wrangler d1 create janasagar-db` and paste the id here.
+			"binding": "DB",
+			"database_name": "janasagar-db",
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			// Images uploaded from the admin panel, served at /media/*.
+			// Create with `npx wrangler r2 bucket create janasagar-media`.
+			"binding": "MEDIA",
+			"bucket_name": "janasagar-media"
+		}
+	],
+	"images": {
+		// next/image optimisation for the remote (Unsplash) notice images.
+		"binding": "IMAGES"
+	},
+	"observability": {
+		"enabled": true
+	}
+	// Secrets (never put them in this file): set with `npx wrangler secret put <NAME>`
+	//   ADMIN_EMAIL          the admin's Gmail address
+	//   ADMIN_PASSWORD_HASH  output of `npm run admin:hash`
+}

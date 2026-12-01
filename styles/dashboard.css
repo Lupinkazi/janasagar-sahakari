@@ -1,0 +1,299 @@
+/**
+ * Dashboard Styles - Following DESIGN.md and Modern Web Guidance
+ * 
+ * This file includes:
+ * - Screen reader utilities
+ * - Focus visible styles
+ * - Motion preferences
+ * - Typography utilities
+ */
+
+/* ========================================
+   Screen Reader Only Content (Visually Hidden)
+   ======================================== */
+
+/**
+ * Hides content visually but keeps it in the accessibility tree.
+ * Used for skip links, additional context on icon-only buttons,
+ * and supplementary labels.
+ * 
+ * The :focus-within/:active exception allows focusable content
+ * (like skip links) to become visible when focused.
+ */
+.sr-only:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ========================================
+   Focus Visible Styles
+   ======================================== */
+
+/**
+ * Default focus styles following DESIGN.md
+ * Uses primary color (#087F8B) with 2px offset
+ */
+*:focus-visible {
+  outline: 2px solid theme('colors.primary');
+  outline-offset: 2px;
+}
+
+/* Skip link focus visible state */
+.skip-link:focus {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background-color: theme('colors.primary');
+  color: theme('colors.on-primary');
+  border-radius: theme('borderRadius.pill');
+  outline: 2px solid theme('colors.on-primary');
+  outline-offset: 2px;
+}
+
+/* ========================================
+   Motion Preferences
+   ======================================== */
+
+/**
+ * Respect user's motion preferences
+ * Removes animations for users who prefer reduced motion
+ * 
+ * Implements WCAG 2.1 Success Criterion 2.3.3 (Level AAA)
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========================================
+   Color Scheme
+   ======================================== */
+
+/**
+ * Declares light color scheme so form controls
+ * and scrollbars match the design system
+ */
+:root {
+  color-scheme: light;
+}
+
+/* ========================================
+   Typography Utilities
+   ======================================== */
+
+/**
+ * Line height for Devanagari/Nepali text
+ * Must be at least 1.3 to prevent clipping of matras
+ */
+[lang="ne"],
+[lang="ne-NP"] {
+  line-height: 1.3;
+}
+
+/**
+ * Ensure proper rendering of Devanagari conjuncts
+ * Never apply letter-spacing to Nepali text
+ */
+[lang="ne"],
+[lang="ne-NP"] {
+  letter-spacing: 0;
+}
+
+/**
+ * Stat numbers should be tabular for alignment
+ */
+.text-stat,
+[class*="stat"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   Interactive Elements
+   ======================================== */
+
+/**
+ * Ensure all interactive elements have sufficient
+ * touch target size (minimum 44×44px per WCAG 2.5.5)
+ */
+button,
+[role="button"],
+a {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/**
+ * Exception for icon-only buttons
+ * They must still meet 44×44px but can be styled smaller
+ */
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/**
+ * Disabled state - visible but not interactive
+ * Uses aria-disabled instead of disabled attribute
+ * to keep element in focus order
+ */
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ========================================
+   Cards and Containers
+   ======================================== */
+
+/**
+ * Card hover states should use transitions
+ * for smooth user experience
+ */
+.card-interactive {
+  transition-property: box-shadow, transform;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+.card-interactive:hover {
+  box-shadow: 0 4px 6px -1px rgb(24 52 59 / 0.1), 
+              0 2px 4px -2px rgb(24 52 59 / 0.1);
+}
+
+/* ========================================
+   Loading States
+   ======================================== */
+
+/**
+ * Accessible loading spinner
+ * Includes aria-live announcement
+ */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* ========================================
+   Print Styles
+   ======================================== */
+
+/**
+ * Optimize for printing
+ * Remove interactive elements and backgrounds
+ */
+@media print {
+  .skip-link,
+  nav,
+  button,
+  [role="button"] {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #000;
+    break-inside: avoid;
+  }
+}
+
+/* ========================================
+   High Contrast Mode Support
+   ======================================== */
+
+/**
+ * Ensure borders are visible in Windows High Contrast mode
+ */
+@media (prefers-contrast: high) {
+  .card,
+  button,
+  input {
+    border: 2px solid currentColor;
+  }
+
+  *:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* ========================================
+   Text Selection
+   ======================================== */
+
+/**
+ * Readable text selection colors
+ * Following primary brand color
+ */
+::selection {
+  background-color: theme('colors.cyan-soft');
+  color: theme('colors.ink');
+}
+
+/* ========================================
+   Scrollbar Styling (Optional)
+   ======================================== */
+
+/**
+ * Custom scrollbar to match design system
+ * Only applied where scrolling is expected
+ */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.border') transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: theme('colors.border');
+  border-radius: theme('borderRadius.full');
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: theme('colors.border-strong');
+}

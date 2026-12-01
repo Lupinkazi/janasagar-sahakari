@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "सञ्चालक | जनसा
 
 export default function Page() {
   return (
-    <PageShell pageId="management" background="/about_us_bg.png" hideSubSections>
+    <PageShell pageId="management" background="/about_us_bg.webp" hideSubSections>
       <ManagementHoverSlider />
     </PageShell>
   );

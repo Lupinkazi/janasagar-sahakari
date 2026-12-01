@@ -3,10 +3,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ShaderArt } from "@/components/ui/shader-art";
 import { listNotices, toHomeItem } from "@/lib/server/content";
+import { getPage, slogan } from "./site-data";
 import { Carousel } from "./Carousel";
 import { HeroNotices, HeroNoticesPlaceholder } from "./HeroNotices";
 import { ParallaxBackground } from "./ParallaxBackground";
-import { getPage, slogan } from "./site-data";
+import { CalendarButton } from "@/components/CalendarButton";
 
 // Short descriptions only restate what each page covers; no rates, figures or claims.
 const highlights = [
@@ -53,7 +54,7 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-heading">
         <ShaderArt
           className="hero__field"
-          image="/hero bg.png"
+          image="/hero bg.webp"
           intensity={0.8}
           scale={1}
           speed={1}
@@ -82,7 +83,7 @@ export default function Home() {
       </section>
 
       <div className="has-parallax">
-      <ParallaxBackground src="/about_us_bg.png" />
+      <ParallaxBackground src="/about_us_bg.webp" />
       <Suspense fallback={<CarouselPlaceholder />}>
         <HomeCarousel />
       </Suspense>
@@ -111,6 +112,8 @@ export default function Home() {
         </div>
       </section>
       </div>
+
+      <CalendarButton />
     </main>
   );
 }

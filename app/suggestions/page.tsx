@@ -26,7 +26,7 @@ async function Testimonials() {
 
 export default function Page() {
   return (
-    <PageShell pageId="testimonials" background="/about_us_bg.png" hidePlaceholder>
+    <PageShell pageId="testimonials" background="/about_us_bg.webp" hidePlaceholder>
       <section className="content-section testimonials-section" aria-label="अभिव्यक्ति">
         <div className="content-section__inner">
           <Suspense fallback={<div className="content-skeleton testimonials-skeleton" aria-hidden="true" />}>

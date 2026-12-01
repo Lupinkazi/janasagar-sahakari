@@ -23,7 +23,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <Image alt="" height={40} src="/janasagar_logo.jpeg" width={40} />
+          <Image alt="" height={40} src="/janasagar_logo.webp" width={40} />
           <div>
             <strong>जनसागर सहकारी</strong>
             <span>प्रशासक प्यानल</span>

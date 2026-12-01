@@ -84,7 +84,7 @@ export function GalleryView({ categories }: { categories: GalleryCategory[] }) {
   return (
     <section className="content-section gallery-section has-parallax" aria-label="फोटो ग्यालरी">
       {/* Same scroll-zoom background as the हाम्रो परिचय page. */}
-      <ParallaxBackground src="/about_us_bg.png" />
+      <ParallaxBackground src="/about_us_bg.webp" />
       <div className="content-section__inner">
         <div className="gallery-tabs" role="tablist" aria-label="ग्यालरी वर्ग">
           {tabs.map((tab, index) => {

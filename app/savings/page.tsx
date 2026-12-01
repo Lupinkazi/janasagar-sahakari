@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "बचत योजना | जन�
 
 export default function Page() {
   return (
-    <PageShell pageId="savings" background="/about_us_bg.png">
+    <PageShell pageId="savings" background="/about_us_bg.webp">
       <SavingsFunnel />
     </PageShell>
   );

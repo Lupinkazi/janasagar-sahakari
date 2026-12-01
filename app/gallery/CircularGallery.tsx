@@ -57,21 +57,24 @@ function typicalRatio(photos: Photo[]) {
 const MAX_CROP_RATIO = 1.2;
 
 function layoutFor(width: number, viewportH: number, ratio: number) {
+  const small = width < 480;
   let cardW: number;
   let cardH: number;
   if (ratio >= 1) {
     // Landscape: width-driven, up to 480px on desktop.
-    cardW = clamp(width * (width < 640 ? 0.6 : 0.4), 180, 480);
+    // On small screens, cap at 55% so side cards remain visible.
+    cardW = clamp(width * (small ? 0.5 : width < 640 ? 0.55 : 0.4), small ? 140 : 180, 480);
     cardH = cardW / ratio;
   } else {
     // Portrait: height-driven, kept within ~58% of the viewport so the whole card fits on screen.
-    cardH = clamp(Math.min(width * 0.5, viewportH * 0.58), 240, 460);
-    cardW = Math.min(cardH * ratio, width * 0.6);
+    // On small screens, reduce the card height to avoid dominating the viewport.
+    cardH = clamp(Math.min(width * (small ? 0.38 : 0.5), viewportH * (small ? 0.45 : 0.58)), small ? 160 : 240, 460);
+    cardW = Math.min(cardH * ratio, width * (small ? 0.5 : 0.6));
     cardH = cardW / ratio;
   }
-  const radiusX = width * 0.38;
+  const radiusX = width * (small ? 0.32 : 0.38);
   // Leave room below the active card for the counter.
-  const radiusY = cardH / 2 + 84;
+  const radiusY = cardH / 2 + (small ? 60 : 84);
   const originY = radiusY + cardH / 2 + 16;
   // Lowest point of the outer visible cards (offset ±HALF, scaled to 0.8), or the counter.
   const sideBottom = -Math.cos((HALF / (HALF * 2 + 1)) * Math.PI) * radiusY + (cardH * 0.8) / 2;

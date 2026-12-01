@@ -17,32 +17,49 @@ async function Overview() {
   const [notices, photos, testimonials] = await Promise.all([listNotices(), listGalleryPhotos(), listTestimonials()]);
   return (
     <>
-      <header className="admin-page-header">
+      {/* Skip link for keyboard accessibility */}
+      <a href="#main-dashboard-content" className="skip-link">
+        मुख्य सामग्रीमा जानुहोस्
+      </a>
+
+      <header className="admin-page-header" id="main-dashboard-content">
         <div>
           <p className="eyebrow">प्रशासक प्यानल</p>
           <h1>स्वागत छ</h1>
           <p>यहाँबाट गरिएका परिवर्तनहरू वेबसाइटमा तुरुन्तै देखिन्छन्।</p>
         </div>
       </header>
-      <div className="admin-stats">
-        <section className="admin-card admin-stat" aria-labelledby="stat-notices">
-          <span className="admin-stat__icon">
-            <Megaphone aria-hidden size={22} />
-          </span>
+      <div className="admin-stats" role="region" aria-label="ड्यासबोर्ड तथ्याङ्क">
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon" aria-hidden="true">
+              <Megaphone size={22} />
+            </span>
+          </header>
           <h2 id="stat-notices">सूचना / स्लाइडर</h2>
-          <p className="admin-stat__value">{toNepaliDigits(notices.length)}</p>
+          <p className="admin-stat__value" aria-label={`सूचना र स्लाइडर: ${toNepaliDigits(notices.length)}`}>
+            {toNepaliDigits(notices.length)}
+          </p>
           <p className="admin-hint">गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा देखिन्छ।</p>
-          <Link className="btn btn--tint" href="/admin/notices">
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden size={18} />
+          <Link 
+            className="btn btn--tint" 
+            href="/admin/notices"
+            aria-label="सूचना व्यवस्थापन पृष्ठमा जानुहोस्"
+          >
+            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
-        </section>
-        <section className="admin-card admin-stat" aria-labelledby="stat-gallery">
-          <span className="admin-stat__icon admin-stat__icon--orange">
-            <Images aria-hidden size={22} />
-          </span>
+        </article>
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon admin-stat__icon--orange" aria-hidden="true">
+              <Images size={22} />
+            </span>
+          </header>
           <h2 id="stat-gallery">ग्यालरी फोटो</h2>
-          <p className="admin-stat__value">{toNepaliDigits(photos.length)}</p>
-          <ul className="admin-stat__list">
+          <p className="admin-stat__value" aria-label={`ग्यालरी फोटो: ${toNepaliDigits(photos.length)}`}>
+            {toNepaliDigits(photos.length)}
+          </p>
+          <ul className="admin-stat__list" aria-label="वर्गहरू अनुसार फोटो">
             {GALLERY_CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <span>{c.label}</span>
@@ -50,21 +67,33 @@ async function Overview() {
               </li>
             ))}
           </ul>
-          <Link className="btn btn--tint" href="/admin/gallery">
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden size={18} />
+          <Link 
+            className="btn btn--tint" 
+            href="/admin/gallery"
+            aria-label="ग्यालरी व्यवस्थापन पृष्ठमा जानुहोस्"
+          >
+            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
-        </section>
-        <section className="admin-card admin-stat" aria-labelledby="stat-testimonials">
-          <span className="admin-stat__icon">
-            <MessageSquareQuote aria-hidden size={22} />
-          </span>
+        </article>
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon" aria-hidden="true">
+              <MessageSquareQuote size={22} />
+            </span>
+          </header>
           <h2 id="stat-testimonials">अभिव्यक्ति</h2>
-          <p className="admin-stat__value">{toNepaliDigits(testimonials.length)}</p>
+          <p className="admin-stat__value" aria-label={`अभिव्यक्ति: ${toNepaliDigits(testimonials.length)}`}>
+            {toNepaliDigits(testimonials.length)}
+          </p>
           <p className="admin-hint">अभिव्यक्ति पृष्ठमा देखिन्छ।</p>
-          <Link className="btn btn--tint" href="/admin/testimonials">
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden size={18} />
+          <Link 
+            className="btn btn--tint" 
+            href="/admin/testimonials"
+            aria-label="अभिव्यक्ति व्यवस्थापन पृष्ठमा जानुहोस्"
+          >
+            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
-        </section>
+        </article>
       </div>
     </>
   );
@@ -72,10 +101,16 @@ async function Overview() {
 
 export default function AdminHome() {
   return (
-    <>
-      <Suspense fallback={<div className="admin-stats"><div className="admin-card content-skeleton admin-skeleton" /><div className="admin-card content-skeleton admin-skeleton" /></div>}>
-        <Overview />
-      </Suspense>
-    </>
+    <Suspense 
+      fallback={
+        <div className="admin-stats">
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
+        </div>
+      }
+    >
+      <Overview />
+    </Suspense>
   );
 }

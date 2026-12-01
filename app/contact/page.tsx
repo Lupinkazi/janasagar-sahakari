@@ -66,7 +66,7 @@ const details: { label: string; lines: string[]; icon: ReactNode }[] = [
 
 export default function Page() {
   return (
-    <PageShell background="/about_us_bg.png" hideHero pageId="contact">
+    <PageShell background="/about_us_bg.webp" hideHero pageId="contact">
       <section aria-labelledby="org-details-heading" className="content-section">
         <div className="content-section__inner">
           <h2 id="org-details-heading">संस्थागत विवरण</h2>

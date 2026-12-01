@@ -274,6 +274,8 @@ export function Carousel({
             priority={activeIndex === 0}
             unoptimized={isUploaded(active.image)}
             style={{ objectFit: "cover" }}
+            loading={activeIndex === 0 ? "eager" : "lazy"}
+            quality={85}
           />
         </div>
         {vertical ? (

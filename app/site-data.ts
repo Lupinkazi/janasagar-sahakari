@@ -12,9 +12,7 @@ export type NavPage = {
 export const slogan = "थोपा थोपाले बन्छ सागर, सहकारीमा रोजौं जनसागर";
 // TODO: replace with the cooperative's own account URLs.
 export const socialLinks = [
-  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/" },
-  { id: "youtube", label: "YouTube", href: "https://www.youtube.com/" },
-  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/" },
+  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/share/1E1jFYhxKM/" },
 ] as const;
 
 export const orgName = "जनसागर बचत तथा ऋण सहकारी संस्था लि.";
@@ -52,6 +50,7 @@ export const navPages: readonly NavPage[] = [
     ],
   },
   { id: "testimonials", label: "अभिव्यक्ति", path: "/suggestions" },
+  { id: "forms", label: "फाराम", path: "/forms" },
   { id: "gallery", label: "ग्यालरी", path: "/gallery" },
   { id: "knowledge", label: "सूचना", path: "/notices" },
   { id: "contact", label: "सम्पर्क", path: "/contact" },

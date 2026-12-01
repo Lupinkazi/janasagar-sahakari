@@ -24,7 +24,7 @@ export function SiteFooter() {
         <div className="site-footer__brand">
           <Link href="/" className="site-footer__logo" aria-label={orgName}>
             <Image
-              src="/janasagar_logo.jpeg"
+              src="/janasagar_logo.webp"
               alt=""
               width={1600}
               height={1524}

@@ -54,7 +54,7 @@ export function PageShell({
                 <Image
                   alt="लक्ष्य"
                   height={941}
-                  src="/goals.png"
+                  src="/goals.webp"
                   style={{ width: "100%", height: "auto", marginTop: 24 }}
                   width={1672}
                 />
@@ -65,7 +65,7 @@ export function PageShell({
                 <Image
                   alt="उद्देश्य"
                   height={941}
-                  src={encodeURI("/उद्देश्य.png")}
+                  src={encodeURI("/उद्देश्य.webp")}
                   style={{ width: "100%", height: "auto", marginTop: 24 }}
                   width={1672}
                 />

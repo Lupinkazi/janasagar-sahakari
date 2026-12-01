@@ -25,7 +25,7 @@ export function SiteHeader() {
         <div className="site-header__inner">
           <Link className="site-logo" href="/" aria-label={orgName}>
             <Image
-              src="/janasagar_logo.jpeg"
+              src="/janasagar_logo.webp"
               alt="जनसागर सहकारीको लोगो"
               width={1600}
               height={1524}

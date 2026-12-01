@@ -102,6 +102,8 @@ export interface FunnelChartProps {
   showLabels?: boolean;
   hoveredIndex?: number | null;
   onHoverChange?: (index: number | null) => void;
+  /** When false, the active row is emphasized without fading the others. */
+  dimInactive?: boolean;
   formatPercentage?: (pct: number) => string;
   formatValue?: (value: number) => string;
   staggerDelay?: number;
@@ -578,7 +580,7 @@ function SegmentLabel({
       <motion.div
         animate={{ opacity: 1 }}
         className={cn(
-          "absolute inset-0 flex",
+          "absolute inset-0 flex overflow-hidden",
           isHorizontal ? "flex-col items-center" : "flex-row items-center"
         )}
         initial={{ opacity: 0 }}
@@ -638,7 +640,7 @@ function SegmentLabel({
     <motion.div
       animate={{ opacity: 1 }}
       className={cn(
-        "absolute inset-0 flex",
+        "absolute inset-0 flex overflow-hidden",
         isHorizontal
           ? cn("flex-col items-center", justifyMap[align])
           : cn("flex-row items-center", justifyMap[align])
@@ -683,6 +685,7 @@ export function FunnelChart({
   showLabels = true,
   hoveredIndex: hoveredIndexProp,
   onHoverChange,
+  dimInactive = true,
   formatPercentage = fmtPct,
   formatValue = fmtVal,
   staggerDelay = 0.12,
@@ -820,7 +823,7 @@ export function FunnelChart({
               return horiz ? (
                 <HSegment
                   color={segColor}
-                  dimmed={hoveredIndex !== null && hoveredIndex !== i}
+                  dimmed={dimInactive && hoveredIndex !== null && hoveredIndex !== i}
                   fullH={H}
                   gradientStops={stage.gradient}
                   hovered={hoveredIndex === i}
@@ -837,7 +840,7 @@ export function FunnelChart({
               ) : (
                 <VSegment
                   color={segColor}
-                  dimmed={hoveredIndex !== null && hoveredIndex !== i}
+                  dimmed={dimInactive && hoveredIndex !== null && hoveredIndex !== i}
                   fullW={W}
                   gradientStops={stage.gradient}
                   hovered={hoveredIndex === i}
@@ -904,7 +907,7 @@ export function FunnelChart({
             const posStyle: CSSProperties = horiz
               ? { left: (segW + gap) * i, width: segW, top: 0, height: H }
               : { top: (segH + gap) * i, height: segH, left: 0, width: W };
-            const isDimmed = hoveredIndex !== null && hoveredIndex !== i;
+            const isDimmed = dimInactive && hoveredIndex !== null && hoveredIndex !== i;
 
             return (
               <motion.div

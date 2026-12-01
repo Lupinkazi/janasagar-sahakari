@@ -39,9 +39,17 @@ type Layout = { planeW: number; offsetX: number; angle: number };
 
 function layoutFor(width: number, height: number): Layout {
   const mobile = width < 768;
+  const small = width < 480;
   // Portrait cards are planeW × 4/3 tall; keep them well inside the stage height.
-  const planeW = mobile ? clamp(width * 0.4, 130, 240) : Math.min(width * 0.28, 470, height * 0.48);
-  return { planeW, offsetX: width * (mobile ? 0.3 : 0.33), angle: mobile ? 20 : 24 };
+  // On small mobile screens, reduce card width significantly so both corridors fit without clipping.
+  const planeW = small
+    ? clamp(width * 0.28, 90, 150)
+    : mobile
+      ? clamp(width * 0.32, 110, 190)
+      : Math.min(width * 0.28, 470, height * 0.48);
+  // Tighten the horizontal offset on small screens so cards stay on-screen.
+  const offsetX = small ? width * 0.22 : mobile ? width * 0.25 : width * 0.33;
+  return { planeW, offsetX, angle: mobile ? 16 : 24 };
 }
 
 /** Card size that shows the photo uncropped: portraits share one height, landscapes one width. */

@@ -47,7 +47,7 @@ export default function Page({
   searchParams: Promise<{ item?: string | string[] }>;
 }) {
   return (
-    <PageShell pageId="knowledge" background="/about_us_bg.png">
+    <PageShell pageId="knowledge" background="/about_us_bg.webp">
       <Suspense
         fallback={
           <section className="carousel-section carousel-section--vertical" aria-hidden="true">

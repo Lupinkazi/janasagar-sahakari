@@ -1,6 +1,7 @@
 /**
  * Example: How to use the optimized dashboard in your app
  */
+'use client';
 
 import React from 'react';
 import Dashboard from './dashboard-optimized';

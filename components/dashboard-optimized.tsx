@@ -57,7 +57,8 @@ export function DashboardCard({
           {title}
         </h2>
         
-        <p className="text-stat text-ink font-medium mb-2" aria-label={`${title}: ${value}`}>
+        <p className="text-stat text-ink font-medium mb-2">
+          <span className="sr-only">{title}: </span>
           {value}
         </p>
         

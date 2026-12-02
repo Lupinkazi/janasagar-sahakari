@@ -254,6 +254,9 @@ export function SavingsFunnel() {
             </div>
           </div>
         </div>
+        
+        {/* Trailing spacer ensures last item can scroll to selection point */}
+        <div className="h-[40vh]" aria-hidden="true" />
       </div>
 
       {/* Restores the border-bottom that overflow:hidden clips on mobile */}

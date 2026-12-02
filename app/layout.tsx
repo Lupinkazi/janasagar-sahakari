@@ -37,9 +37,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${devanagari.variable} h-full antialiased`}
     >
       <head>
-        {/* Preload critical images for better LCP */}
-        <link rel="preload" as="image" href="/hero bg.webp" />
-        <link rel="preload" as="image" href="/about_us_bg.webp" />
         {/* Preconnect to external domains if any */}
       </head>
       <body className="min-h-full flex flex-col">

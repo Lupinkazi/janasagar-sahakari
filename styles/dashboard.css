@@ -8,6 +8,11 @@
  * - Typography utilities
  */
 
+/**
+ * Load Tailwind configuration for dashboard custom utilities
+ */
+@config "../tailwind.config.optimized.js";
+
 /* ========================================
    Screen Reader Only Content (Visually Hidden)
    ======================================== */
@@ -239,9 +244,10 @@ a {
    ======================================== */
 
 /**
- * Ensure borders are visible in Windows High Contrast mode
+ * Ensure borders are visible in high contrast preferences
+ * and Windows High Contrast mode (forced-colors)
  */
-@media (prefers-contrast: high) {
+@media (prefers-contrast: more) {
   .card,
   button,
   input {
@@ -250,6 +256,19 @@ a {
 
   *:focus-visible {
     outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .card,
+  button,
+  input {
+    border: 2px solid CanvasText;
+  }
+
+  *:focus-visible {
+    outline: 3px solid Highlight;
     outline-offset: 3px;
   }
 }

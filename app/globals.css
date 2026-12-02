@@ -2562,9 +2562,11 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
 }
 
-/* Mobile scroll progress bar — hidden on desktop */
-.member-scroll-track {
-  display: none;
+/* Mobile scroll progress bar — hidden on desktop with proper scoping */
+@media (min-width: 1024px) {
+  .member-scroll-track {
+    display: none;
+  }
 }
 
 .content-section.management-section {
@@ -3863,33 +3865,36 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   pointer-events: none;
 }
 
-/* Calendar Modal */
-.calendar-modal-overlay {
+/* Calendar Modal - Native Dialog Element */
+.calendar-modal {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(18, 52, 59, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: fade-in 0.2s ease-out;
-  padding: clamp(16px, 4vw, 24px);
-  overscroll-behavior: contain;
-}
-
-.calendar-modal {
-  position: relative;
   width: min(100%, 420px);
   max-height: 90vh;
   max-height: 90dvh;
+  margin: auto;
+  border: none;
+  padding: 0;
   overflow-y: auto;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: 0 24px 48px rgba(18, 52, 59, 0.24),
               0 8px 16px rgba(18, 52, 59, 0.12);
+}
+
+.calendar-modal::backdrop {
+  background: rgba(18, 52, 59, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.calendar-modal[open] {
   animation: modal-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.calendar-modal[open]::backdrop {
+  animation: fade-in 0.2s ease-out;
 }
 
 .calendar-modal__close {
@@ -4230,7 +4235,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     bottom: max(clamp(12px, 3vw, 20px), env(safe-area-inset-bottom));
   }
 
-  .calendar-modal-overlay {
+  .calendar-modal::backdrop {
     padding-left: max(clamp(16px, 4vw, 24px), env(safe-area-inset-left));
     padding-right: max(clamp(16px, 4vw, 24px), env(safe-area-inset-right));
     padding-bottom: max(clamp(16px, 4vw, 24px), env(safe-area-inset-bottom));
@@ -4241,7 +4246,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 /* Reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .calendar-fab,
-  .calendar-modal-overlay,
+  .calendar-modal::backdrop,
   .calendar-modal,
   .calendar-modal__close {
     animation: none;
@@ -4253,7 +4258,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     transform: none;
   }
 
-  .calendar-modal-overlay {
+  .calendar-modal::backdrop {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }

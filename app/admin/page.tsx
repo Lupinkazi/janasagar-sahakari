@@ -37,14 +37,15 @@ async function Overview() {
             </span>
           </header>
           <h2 id="stat-notices">सूचना / स्लाइडर</h2>
-          <p className="admin-stat__value" aria-label={`सूचना र स्लाइडर: ${toNepaliDigits(notices.length)}`}>
+          <p className="admin-stat__value">
+            <span className="sr-only">सूचना र स्लाइडर: </span>
             {toNepaliDigits(notices.length)}
           </p>
           <p className="admin-hint">गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा देखिन्छ।</p>
           <Link 
             className="btn btn--tint" 
             href="/admin/notices"
-            aria-label="सूचना व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="व्यवस्थापन गर्नुहोस् - सूचना व्यवस्थापन पृष्ठमा जानुहोस्"
           >
             व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
@@ -56,7 +57,8 @@ async function Overview() {
             </span>
           </header>
           <h2 id="stat-gallery">ग्यालरी फोटो</h2>
-          <p className="admin-stat__value" aria-label={`ग्यालरी फोटो: ${toNepaliDigits(photos.length)}`}>
+          <p className="admin-stat__value">
+            <span className="sr-only">ग्यालरी फोटो: </span>
             {toNepaliDigits(photos.length)}
           </p>
           <ul className="admin-stat__list" aria-label="वर्गहरू अनुसार फोटो">
@@ -70,7 +72,7 @@ async function Overview() {
           <Link 
             className="btn btn--tint" 
             href="/admin/gallery"
-            aria-label="ग्यालरी व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="व्यवस्थापन गर्नुहोस् - ग्यालरी व्यवस्थापन पृष्ठमा जानुहोस्"
           >
             व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
@@ -82,14 +84,15 @@ async function Overview() {
             </span>
           </header>
           <h2 id="stat-testimonials">अभिव्यक्ति</h2>
-          <p className="admin-stat__value" aria-label={`अभिव्यक्ति: ${toNepaliDigits(testimonials.length)}`}>
+          <p className="admin-stat__value">
+            <span className="sr-only">अभिव्यक्ति: </span>
             {toNepaliDigits(testimonials.length)}
           </p>
           <p className="admin-hint">अभिव्यक्ति पृष्ठमा देखिन्छ।</p>
           <Link 
             className="btn btn--tint" 
             href="/admin/testimonials"
-            aria-label="अभिव्यक्ति व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="व्यवस्थापन गर्नुहोस् - अभिव्यक्ति व्यवस्थापन पृष्ठमा जानुहोस्"
           >
             व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>

@@ -70,6 +70,8 @@ export function PageShell({
                   width={1672}
                 />
               </>
+            ) : sub.slug === "sahakari-update" ? (
+              null
             ) : (
               <p className="page-placeholder">विवरण छिट्टै थपिनेछ।</p>
             )}

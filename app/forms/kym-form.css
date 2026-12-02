@@ -1,0 +1,766 @@
+/* KYM (सदस्य पहिचान फारम) — mirrors the printed A4 layout in public/KYM PDF.pdf */
+
+.kym-wrapper {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+
+.kym-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #dce8ea);
+  color: var(--foreground, #18343b);
+}
+
+.kym-toolbar p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.kym-toolbar > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.kym-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--primary, #087f8b);
+  border-radius: 10px;
+  background: var(--primary, #087f8b);
+  color: var(--on-primary, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kym-btn:hover:not(:disabled) {
+  background: var(--primary-strong, #066873);
+}
+
+.kym-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.kym-btn--ghost {
+  background: transparent;
+  color: var(--primary, #087f8b);
+}
+
+.kym-btn--ghost:hover:not(:disabled) {
+  background: var(--cyan-mist, #f0fafa);
+}
+
+.kym-btn:focus-visible {
+  outline: 3px solid var(--focus, #087f8b);
+  outline-offset: 2px;
+}
+
+.kym-error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--error-soft, #fdecea);
+  color: var(--error, #b3261e);
+}
+
+/* ---------- A4 sheet ---------- */
+
+.kym-sheet {
+  container-type: inline-size;
+  margin: 0 auto 1.5rem;
+  padding: 3.4% 8.9% 4%;
+  background: #fff;
+  color: #000;
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgb(18 52 59 / 0.16);
+  font-family: var(--font-devanagari), "Mangal", "Noto Sans Devanagari", sans-serif;
+}
+
+.kym-sheet > * {
+  font-size: 1.75cqw;
+  line-height: 1.55;
+}
+
+.kym-sheet h1,
+.kym-sheet h2,
+.kym-sheet h3,
+.kym-sheet p {
+  margin: 0;
+}
+
+/* header */
+
+.kym-darta {
+  text-align: right;
+  font-weight: 700;
+}
+
+.kym-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.5%;
+  margin-top: 0.4em;
+}
+
+.kym-logo {
+  flex: none;
+  width: 12.5%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.kym-brand__text {
+  flex: 1;
+  text-align: center;
+  padding-right: 12.5%;
+}
+
+.kym-sheet .kym-org-ne {
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.kym-sheet .kym-org-en {
+  font-family: var(--font-inter), Arial, sans-serif;
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.kym-sheet .kym-org-addr {
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.kym-sheet .kym-org-mail {
+  font-weight: 700;
+}
+
+.kym-sheet .kym-org-mail a {
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+.kym-sheet .kym-title {
+  color: #fff;
+  margin: 1em 0 0.8em;
+  padding: 0.25em 0;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font-size: 1.25em;
+  font-weight: 700;
+}
+
+.kym-sheet .kym-title span {
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+
+/* sections and rows */
+
+.kym-sheet .kym-sec {
+  margin-top: 0.35em !important;
+  font-size: calc(1.75cqw * 1.05);
+  font-weight: 700;
+}
+
+.kym-gap {
+  display: block;
+}
+
+.kym-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: end;
+}
+
+.kym-row > :first-child {
+  padding-left: calc(var(--pad) * 1cqw);
+}
+
+.kym-cellwrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5em;
+  min-width: 0;
+}
+
+.kym-in {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.kym-in > span {
+  flex: none;
+}
+
+.kym-opt {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+}
+
+.kym-opt .kym-line {
+  flex: 1 1 1em;
+  min-width: 1em;
+}
+
+.kym-cellwrap:has(.kym-opt) {
+  flex-wrap: nowrap;
+}
+
+.kym-line,
+.kym-cell,
+.kym-roundbox {
+  min-width: 2.5em;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #000;
+  font: inherit;
+  line-height: inherit;
+}
+
+.kym-line {
+  flex: 1 1 4em;
+  padding: 0 0.2em;
+  border-bottom: 1px dotted #555;
+}
+
+.kym-line:focus,
+.kym-cell:focus,
+.kym-roundbox:focus {
+  outline: 0;
+  background: var(--cyan-mist, #f0fafa);
+  box-shadow: inset 0 -2px 0 var(--primary, #087f8b);
+}
+
+.kym-roundbox {
+  flex: 1 1 8em;
+  max-width: 14em;
+  padding: 0.1em 0.6em;
+  border: 1px solid #333;
+  border-radius: 0.5em;
+  background: #fff;
+}
+
+.kym-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  cursor: pointer;
+}
+
+.kym-chk input {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.9em;
+  height: 1.35em;
+  margin: 0;
+  border: 1px solid #333;
+  border-radius: 0.4em;
+  background: #fff;
+  cursor: pointer;
+}
+
+.kym-chk input::before {
+  content: "✓";
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+}
+
+.kym-chk input:checked::before {
+  opacity: 1;
+}
+
+.kym-chk input:focus-visible {
+  outline: 3px solid var(--focus, #087f8b);
+  outline-offset: 1px;
+}
+
+/* paragraphs with write-in lines */
+
+.kym-para {
+  padding-left: calc(var(--pad) * 1cqw);
+}
+
+.kym-para .kym-line {
+  display: inline-block;
+  vertical-align: baseline;
+  height: 1.55em;
+}
+
+.kym-line--run {
+  width: 30%;
+}
+
+.kym-line--inline {
+  width: 22em;
+  max-width: 55%;
+}
+
+.kym-line--full {
+  display: block !important;
+  width: 100%;
+}
+
+/* tables */
+
+.kym-tablewrap {
+  margin-left: calc(var(--tpad) * 1cqw);
+  width: calc(var(--tw) * 1cqw);
+}
+
+.kym-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.kym-table th,
+.kym-table td {
+  height: 1.95em;
+  padding: 0 0.3em;
+  border: 1px solid #222;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.kym-table th {
+  text-align: center;
+}
+
+.kym-tablewrap[data-id="t381"] th,
+.kym-tablewrap[data-id="t382"] th {
+  font-weight: 700;
+}
+
+.kym-td-num {
+  text-align: center !important;
+}
+
+.kym-cell {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+}
+
+.kym-cellin {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.kym-cellin span {
+  flex: none;
+}
+
+/* photo (क/ख block) */
+
+.kym-group {
+  position: relative;
+}
+
+.kym-group > .kym-row {
+  margin-right: 14.1%;
+}
+
+.kym-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 20.7%;
+  aspect-ratio: 205 / 230;
+  overflow: hidden;
+  border: 1px solid #444;
+  border-radius: 9%;
+  color: #8a9a9e;
+  font-size: 0.8em;
+  text-align: center;
+  cursor: pointer;
+}
+
+.kym-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kym-photo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kym-photo:focus-within {
+  outline: 3px solid var(--focus, #087f8b);
+}
+
+/* declaration signature + thumbprints */
+
+.kym-sign {
+  display: grid;
+  grid-template-columns: 62.6fr 26.4fr 11fr;
+  margin-top: 0.2em;
+}
+
+.kym-sign__left {
+  display: flex;
+  flex-direction: row;
+  gap: 0.2em;
+  padding-left: 4cqw;
+}
+
+.kym-sign__left .kym-in {
+  max-width: 12em;
+}
+
+.kym-sign__thumbs {
+  grid-column: 2;
+  text-align: center;
+}
+
+.kym-sign__labels,
+.kym-sign__boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+}
+
+.kym-sign__labels {
+  margin: 0.2em 0 0.3em;
+}
+
+.kym-sign__boxes span {
+  aspect-ratio: 122 / 142;
+  border: 1px solid #444;
+  border-radius: 12%;
+}
+
+.kym-rule {
+  margin: 1.8em 0 0.4em;
+  border: 0;
+  border-top: 1px solid #000;
+}
+
+/* recommendation */
+
+.kym-recommend {
+  display: grid;
+  grid-template-columns: 37.7fr 33fr 29.3fr;
+  align-items: start;
+  margin-top: 1.4em;
+  padding-left: 4%;
+}
+
+.kym-recommend > div {
+  display: flex;
+  flex-direction: column;
+  padding-right: 3%;
+}
+
+.kym-in--fixed > span {
+  width: 5.6em;
+}
+
+.kym-in--fixed > i {
+  margin-left: -0.4em;
+  font-style: normal;
+}
+
+.kym-qr {
+  justify-self: end;
+  width: 53%;
+  height: auto;
+}
+
+/* map + office */
+
+.kym-map {
+  position: relative;
+  aspect-ratio: 976 / 470;
+  margin-top: 1.4em;
+  padding-top: 5%;
+  border: 1px solid #444;
+  text-align: center;
+  font-size: 1.15em;
+}
+
+.kym-map__north {
+  position: absolute;
+  top: 12%;
+  right: 4.5%;
+  width: 3.2%;
+  text-align: center;
+  font-family: var(--font-inter), Arial, sans-serif;
+  font-size: 1.4em;
+  line-height: 1.1;
+}
+
+.kym-office {
+  margin-top: 0.2em;
+}
+
+.kym-office__title {
+  text-align: center;
+  font-weight: 700;
+}
+
+.kym-office .kym-in {
+  max-width: 26em;
+  margin-top: 0.6em;
+}
+
+.kym-office__sigs {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3em;
+  padding-right: 3%;
+}
+
+/* ---------- narrow screens: stack the grid so fields stay usable ---------- */
+
+@container (max-width: 640px) {
+  .kym-sheet > * {
+    font-size: 14px;
+  }
+
+  .kym-sheet .kym-org-ne {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .kym-sheet .kym-org-en {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .kym-sheet .kym-org-addr,
+  .kym-sheet .kym-org-mail {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .kym-sheet .kym-title {
+    font-size: 15px;
+    padding: 0.4em 0.5em;
+  }
+
+  .kym-sheet .kym-sec {
+    font-size: 15px;
+    margin-top: 0.9em !important;
+  }
+
+  .kym-brand {
+    gap: 8px;
+  }
+
+  .kym-logo {
+    width: 56px;
+  }
+
+  .kym-brand__text {
+    padding-right: 0;
+  }
+
+  .kym-row {
+    grid-template-columns: 1fr;
+    row-gap: 0.25em;
+    margin-bottom: 0.45em;
+  }
+
+  .kym-row > :first-child {
+    padding-left: 0;
+  }
+
+  .kym-group > .kym-row {
+    margin-right: 0;
+  }
+
+  .kym-cellwrap > .kym-in {
+    flex-basis: 100%;
+  }
+
+  .kym-photo {
+    position: relative;
+    width: 38%;
+    margin: 0.5em 0 0.5em auto;
+  }
+
+  .kym-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kym-photo {
+    order: 99;
+  }
+
+  .kym-para {
+    padding-left: 0;
+  }
+
+  .kym-line--inline,
+  .kym-line--run {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+
+  .kym-tablewrap {
+    margin-left: 0;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .kym-table {
+    min-width: 560px;
+  }
+
+  .kym-sign,
+  .kym-recommend {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+    row-gap: 0.8em;
+  }
+
+  .kym-sign__thumbs {
+    grid-column: 1;
+    max-width: 280px;
+  }
+
+  .kym-sign__left {
+    padding-left: 0;
+  }
+
+  .kym-qr {
+    justify-self: start;
+    width: 96px;
+  }
+
+  .kym-map {
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+
+  /* 16px prevents iOS focus-zoom; larger targets for fingers */
+  .kym-line,
+  .kym-cell,
+  .kym-roundbox {
+    font-size: max(1rem, 16px);
+    min-height: 44px;
+  }
+
+  .kym-in,
+  .kym-opt {
+    flex-wrap: wrap;
+  }
+
+  .kym-in > .kym-line,
+  .kym-in > .kym-roundbox {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .kym-chk {
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  .kym-chk input {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+
+  .kym-photo {
+    min-height: 140px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kym-wrapper {
+    padding-top: 0.5rem;
+  }
+
+  .kym-toolbar {
+    padding: 0.75rem;
+  }
+
+  .kym-toolbar > div {
+    width: 100%;
+  }
+
+  .kym-toolbar .kym-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .kym-sheet {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    box-shadow: 0 2px 10px rgb(18 52 59 / 0.14);
+  }
+}
+
+@media (pointer: coarse) {
+  .kym-btn {
+    min-height: 48px;
+  }
+}
+
+.kym-tablewrap:focus-visible {
+  outline: 3px solid var(--focus, #087f8b);
+  outline-offset: 2px;
+}
+
+.kym-sheet {
+  overflow-wrap: break-word;
+}
+
+@media print {
+  .kym-toolbar,
+  .kym-error {
+    display: none;
+  }
+
+  .kym-sheet {
+    break-after: page;
+    box-shadow: none;
+  }
+
+  .kym-photo span {
+    display: none;
+  }
+}

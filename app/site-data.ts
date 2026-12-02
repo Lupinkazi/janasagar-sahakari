@@ -50,9 +50,16 @@ export const navPages: readonly NavPage[] = [
     ],
   },
   { id: "testimonials", label: "अभिव्यक्ति", path: "/suggestions" },
-  { id: "forms", label: "फाराम", path: "/forms" },
+  { id: "forms", label: "केवाईएम  फाराम", path: "/forms" },
   { id: "gallery", label: "ग्यालरी", path: "/gallery" },
-  { id: "knowledge", label: "सूचना", path: "/notices" },
+  {
+    id: "knowledge",
+    label: "सूचना",
+    path: "/notices",
+    subItems: [
+      { label: "सहकारी अपडेट", slug: "sahakari-update" },
+    ],
+  },
   { id: "contact", label: "सम्पर्क", path: "/contact" },
 ];
 

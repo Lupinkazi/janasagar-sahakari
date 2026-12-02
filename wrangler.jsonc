@@ -3,7 +3,10 @@
 	"main": ".open-next/worker.js",
 	"name": "janasagar-sahakari",
 	"compatibility_date": "2026-11-18",
-	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
@@ -18,17 +21,17 @@
 	"d1_databases": [
 		{
 			// Notices, gallery photos, admin sessions and login attempts.
-			// Create with `npx wrangler d1 create janasagar-db` and paste the id here.
+			// Created with `npx wrangler d1 create janasagar-db`
 			"binding": "DB",
 			"database_name": "janasagar-db",
-			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"database_id": "58038073-ee0a-48c6-b183-c9a45f34626c",
 			"migrations_dir": "migrations"
 		}
 	],
 	"r2_buckets": [
 		{
 			// Images uploaded from the admin panel, served at /media/*.
-			// Create with `npx wrangler r2 bucket create janasagar-media`.
+			// Created with `npx wrangler r2 bucket create janasagar-media`.
 			"binding": "MEDIA",
 			"bucket_name": "janasagar-media"
 		}

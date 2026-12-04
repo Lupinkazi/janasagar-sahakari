@@ -280,6 +280,18 @@ export const TextAnimation: React.FC<TextAnimationProps> = ({
             master.play();
           },
         });
+        
+        // Check if element is already in view (e.g., from direct navigation)
+        // Add a small delay to ensure proper rendering on mobile
+        setTimeout(() => {
+          const rect = container.getBoundingClientRect();
+          const inView = rect.top < window.innerHeight * 0.85 && rect.bottom > 0;
+          if (inView && !hasPlayed.current) {
+            hasPlayed.current = true;
+            master.play();
+          }
+        }, 100);
+        
         triggersRef.current.push(trigger);
       } else {
         hasPlayed.current = true;

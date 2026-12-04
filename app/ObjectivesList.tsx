@@ -42,10 +42,17 @@ function RoutedPrinciples({ items }: PrinciplesProps) {
   useLayoutEffect(() => {
     if (!selected || window.location.hash !== `#${selected.id}`) return;
     let active = true;
+    // Wait longer on mobile for fonts and layout to stabilize
+    const delay = window.innerWidth < 768 ? 800 : 400;
     void document.fonts.ready.then(() => {
-      requestAnimationFrame(() => {
-        if (active) document.getElementById(selected.id)?.scrollIntoView({ block: "center", behavior: "instant" });
-      });
+      setTimeout(() => {
+        if (active) {
+          const element = document.getElementById(selected.id);
+          if (element) {
+            element.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
+        }
+      }, delay);
     });
     return () => { active = false; };
   }, [selected]);

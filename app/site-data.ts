@@ -30,7 +30,7 @@ export const navPages: readonly NavPage[] = [
   },
   {
     id: "savings",
-    label: "बचत योजना",
+    label: "बचत तथा कर्जा",
     path: "/savings",
   },
   {

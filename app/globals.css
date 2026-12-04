@@ -4432,12 +4432,75 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
 }
 
-/* ─── Savings: mobile layout ─────────────────────────────────────────────────
+/* ─── Savings and loans: mobile layout ──────────────────────────────────────
    The section becomes a viewport-height column that sticks below the header.
    Top half: title + photo (never moves).
    Bottom half: overflow-y:scroll list that fills the remaining height.
    Items scroll up and dissolve behind the photo via mask-image.
 ─────────────────────────────────────────────────────────────────────────── */
+.savings-plan-switch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.savings-plan-switch__option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.savings-plan-switch__option input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--primary-strong);
+}
+
+.savings-plan-switch__option.is-active {
+  border-color: var(--primary);
+  background: var(--cyan-mist);
+  color: var(--primary-strong);
+}
+
+.savings-plan-switch__option:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.savings-desktop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 1100px);
+  margin: 0 auto 16px;
+}
+
+.savings-desktop-header__title {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 @media (width < 64rem) {
 
   /* Section fills exactly the viewport below the 72px header and sticks there. */
@@ -4460,13 +4523,22 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     background: var(--background);
   }
 
+  .savings-top-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px 6px;
+  }
+
   .savings-top-panel__title {
     margin: 0;
-    padding: 10px 16px 6px;
-    font-size: clamp(22px, 5.5vw, 28px);
+    padding: 0;
+    font-size: clamp(18px, 4.7vw, 24px);
     font-weight: 500;
     color: var(--foreground);
     line-height: 1.2;
+    white-space: nowrap;
   }
 
   /* Photo — natural aspect ratio, capped height, edge-to-edge */
@@ -4561,6 +4633,12 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 
 /* Very small phones */
 @media (width < 30rem) {
+  .savings-plan-switch__option {
+    gap: 4px;
+    padding-inline: 7px;
+    font-size: 0.8rem;
+  }
+
   .savings-photo-mobile__frame {
     max-height: min(27svh, 180px);
   }

@@ -42,19 +42,49 @@ const bgFiles = [
   "आवधिक बचत — ३ वर्ष वा सो भन्दा बढी",
 ].map((n) => encodeURI(`/compressed/${n} (1).webp`));
 
-const stages: FunnelStage[] = rawStages.map((s) => ({
+type SchemeKind = "savings" | "loans";
+type SchemeStage = FunnelStage & { image: string };
+
+const savingsStages: SchemeStage[] = rawStages.map((s, i) => ({
   label: s.label,
   displayValue: s.displayValue,
   value: 60 + (40 * s.rate) / 12,
+  image: bgFiles[i],
+}));
+
+const rawLoanStages = [
+  { label: "१. कृषि तथा पशुपालन कर्जा", rate: 11.5, displayValue: "११.५%", image: "कृषि तथा पशुपालन कर्जा" },
+  { label: "२. नवउद्यमी कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "नवउद्यमी कर्जा" },
+  { label: "३. साना व्यवसायिक कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "साना व्यवसायिक कर्जा" },
+  { label: "४. घरजग्गा कर्जा", rate: 11.25, displayValue: "११.२५%", image: "घरजग्गा कर्जा" },
+  { label: "५. स्वास्थ्योपचार सापटी कर्जा", rate: 11.25, displayValue: "११.२५%", image: "स्वास्थ्योपचार सापटी कर्जा" },
+  { label: "६. शैक्षिक कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "शैक्षिक कर्जा" },
+  { label: "७. सवारी साधन खरिद कर्जा", rate: 11.25, displayValue: "११.२५%", image: "सवारी साधन खरिद कर्जा" },
+  { label: "८. व्यवसायिक कर्जा", rate: 12.5, displayValue: "१२.५%", image: "व्यवसायिक कर्जा" },
+  { label: "९. दैनिक बचत कर्जा", rate: 12.5, displayValue: "१२.५%", image: "दैनिक बचत कर्जा" },
+  { label: "१०. कर्मचारी सहुलियत कर्जा", rate: 11.5, displayValue: "११.५%", image: "कर्मचारी सहुलियत कर्जा" },
+  { label: "११. व्यक्तिगत जमानत कर्जा", rate: 12.5, displayValue: "१२.५%", image: "व्यक्तिगत जमानत कर्जा" },
+  { label: "१२. सामूहिक जमानी कर्जा", rate: 13.5, displayValue: "१३.५%", image: "सामूहिक जमानी कर्जा" },
+  { label: "१३. अल्पकालीन कर्जा", rate: 13.5, displayValue: "१३.५%", image: "अल्पकालीन कर्जा" },
+  { label: "१४. शेयर धितो कर्जा", rate: 11.25, displayValue: "११.२५%", image: "शेयर धितो कर्जा" },
+  { label: "१५. महिला उद्यमी कर्जा", rate: 13.5, displayValue: "१३.५%", image: "महिला उद्यमी कर्जा" },
+  // The formula has no fixed numeric value; use the median fixed rate only for chart geometry.
+  { label: "१६. आवधिक बचत धितो कर्जा", rate: 12.5, displayValue: "बचतको ब्याजदर + ३%", image: "आवधिक बचत धितो कर्जा" },
+] as const;
+
+const loanStages: SchemeStage[] = rawLoanStages.map((stage) => ({
+  label: stage.label,
+  displayValue: stage.displayValue,
+  value: 60 + (40 * stage.rate) / 13.5,
+  image: encodeURI(`/karja/${stage.image}.webp`),
 }));
 
 const GAP = 4;
-const N   = stages.length;
-const MAX = Math.max(...stages.map((s) => s.value));
-
 const COMPACT_QUERY = "(width < 64rem)";
 
-function connectorGeometry(i: number) {
+function connectorGeometry(stages: SchemeStage[], i: number) {
+  const N = stages.length;
+  const MAX = Math.max(...stages.map((s) => s.value));
   const a    = stages[i].value / MAX;
   const b    = stages[Math.min(i + 1, N - 1)].value / MAX;
   const edge = 0.5 + ((a + b) / 2) * 0.44;
@@ -74,6 +104,53 @@ function topVisibleRow(scrollEl: HTMLElement, rows: HTMLElement[]): number {
   return best;
 }
 
+function PlanSelector({
+  name,
+  selected,
+  onChange,
+}: {
+  name: string;
+  selected: SchemeKind;
+  onChange: (plan: SchemeKind) => void;
+}) {
+  const savingsId = `${name}-savings`;
+  const loansId = `${name}-loans`;
+
+  return (
+    <fieldset className="savings-plan-switch">
+      <legend className="visually-hidden">योजनाको प्रकार छान्नुहोस्</legend>
+      <label
+        className={`savings-plan-switch__option${selected === "savings" ? " is-active" : ""}`}
+        htmlFor={savingsId}
+      >
+        <input
+          checked={selected === "savings"}
+          id={savingsId}
+          name={name}
+          onChange={() => onChange("savings")}
+          type="radio"
+          value="savings"
+        />
+        <span>बचत</span>
+      </label>
+      <label
+        className={`savings-plan-switch__option${selected === "loans" ? " is-active" : ""}`}
+        htmlFor={loansId}
+      >
+        <input
+          checked={selected === "loans"}
+          id={loansId}
+          name={name}
+          onChange={() => onChange("loans")}
+          type="radio"
+          value="loans"
+        />
+        <span>कर्जा</span>
+      </label>
+    </fieldset>
+  );
+}
+
 export function SavingsFunnel() {
   const reduceMotion = useReducedMotion();
 
@@ -83,15 +160,22 @@ export function SavingsFunnel() {
   const listRef      = useRef<HTMLDivElement>(null);
 
   const compactRef = useRef(false);
-  const [compact, setCompact] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
+  const [plan, setPlan] = useState<SchemeKind>("savings");
 
-  const active = hovered !== null ? stages[hovered] : null;
-  const geo    = hovered !== null ? connectorGeometry(hovered) : null;
+  const stages = plan === "savings" ? savingsStages : loanStages;
+  const active = hovered !== null ? stages[hovered] ?? null : null;
+  const geo    = hovered !== null ? connectorGeometry(stages, hovered) : null;
 
   const onHoverChange = useCallback((index: number | null) => {
     if (index === null && compactRef.current) return;
     setHovered(index);
+  }, []);
+
+  const onPlanChange = useCallback((nextPlan: SchemeKind) => {
+    setPlan(nextPlan);
+    setHovered(compactRef.current ? 0 : null);
+    if (listRef.current) listRef.current.scrollTop = 0;
   }, []);
 
   useLayoutEffect(() => {
@@ -105,7 +189,6 @@ export function SavingsFunnel() {
 
     const applyCompact = (matches: boolean) => {
       compactRef.current = matches;
-      setCompact(matches);
       setHovered((prev) => (matches ? (prev ?? 0) : null));
     };
 
@@ -184,24 +267,29 @@ export function SavingsFunnel() {
   ───────────────────────────────────────────────────────────────────────── */
   return (
     <section
-      aria-label="बचत योजना र ब्याजदर"
+      aria-label={plan === "savings" ? "बचत योजना र ब्याजदर" : "कर्जा योजना र ब्याजदर"}
       className="content-section savings-funnel"
     >
 
       {/* ══ MOBILE: fixed top panel — title + photo (never scrolls) ═══════ */}
       <div className="savings-top-panel lg:hidden" aria-hidden="false">
-        <p className="savings-top-panel__title">बचत योजना</p>
+        <div className="savings-top-panel__header">
+          <p className="savings-top-panel__title">
+            {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
+          </p>
+          <PlanSelector name="savings-plan-mobile" onChange={onPlanChange} selected={plan} />
+        </div>
 
         <div aria-hidden="true" className="savings-photo-mobile__frame">
-          {bgFiles.map((src, i) => (
+          {stages.map((stage, i) => (
             <motion.img
               alt=""
               animate={{ opacity: hovered === i ? 1 : 0 }}
               className="absolute inset-0 h-full w-full object-cover"
               decoding="async"
               initial={false}
-              key={src}
-              src={src}
+              key={stage.image}
+              src={stage.image}
               transition={{ duration: reduceMotion ? 0 : 0.38, ease: "easeOut" }}
             />
           ))}
@@ -264,11 +352,17 @@ export function SavingsFunnel() {
 
       {/* ══ DESKTOP: normal 16:9 flow card ════════════════════════════════ */}
       <div className="content-section__inner hidden lg:block">
+        <div className="savings-desktop-header">
+          <p className="savings-desktop-header__title">
+            {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
+          </p>
+          <PlanSelector name="savings-plan-desktop" onChange={onPlanChange} selected={plan} />
+        </div>
         <div className="savings-stage relative mx-auto w-full max-w-[1100px] lg:aspect-video">
           {/* Desktop photo — absolute, right-side, masked */}
           <div className="savings-photo">
             <div aria-hidden className="savings-photo__frame">
-              {bgFiles.map((src, i) => (
+              {stages.map((stage, i) => (
                 <motion.img
                   alt=""
                   animate={{
@@ -278,8 +372,8 @@ export function SavingsFunnel() {
                   className="absolute inset-0 h-full w-full object-cover"
                   decoding="async"
                   initial={false}
-                  key={src}
-                  src={src}
+                  key={stage.image}
+                  src={stage.image}
                   transition={{ duration: reduceMotion ? 0 : 0.45, ease: "easeOut" }}
                 />
               ))}

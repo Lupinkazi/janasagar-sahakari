@@ -1167,7 +1167,7 @@ summary:focus-visible {
 .principles-list {
   list-style: none;
   padding-inline-start: 0;
-  font-size: clamp(15px, 1.3vw, 19px);
+  font-size: clamp(17px, 1.5vw, 21px);
   font-weight: 700;
 }
 
@@ -1184,7 +1184,7 @@ summary:focus-visible {
 .objectives-anim {
   margin-top: clamp(20px, 4vw, 24px);
   color: var(--foreground);
-  font-size: clamp(15px, 1.3vw, 19px);
+  font-size: clamp(17px, 1.5vw, 21px);
   font-weight: 700;
   line-height: 1.85;
   letter-spacing: 0;

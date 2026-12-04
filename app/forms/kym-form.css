@@ -661,6 +661,7 @@
   }
 
   .kym-sign__left {
+    flex-direction: column;
     padding-left: 0;
   }
 

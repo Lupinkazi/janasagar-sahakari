@@ -823,6 +823,23 @@ summary:focus-visible {
   line-height: 1.2;
 }
 
+.page-hero__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.page-hero--with-action .page-hero__inner {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-hero--with-action h1 {
+  text-align: right;
+}
+
 .content-section h1 {
   margin: 0;
   color: var(--foreground);
@@ -4484,21 +4501,30 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   outline-offset: 2px;
 }
 
+.page-hero--with-action .savings-plan-switch {
+  width: 100%;
+  min-height: 60px;
+  justify-content: flex-start;
+  padding-inline: 8px;
+}
+
 .savings-desktop-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   width: min(100%, 1100px);
   margin: 0 auto 16px;
 }
 
-.savings-desktop-header__title {
+.savings-funnel h2.savings-top-panel__title,
+.savings-funnel h2.savings-desktop-header__title {
   margin: 0;
-  color: var(--foreground);
-  font-size: clamp(22px, 2.4vw, 30px);
+  color: var(--primary-strong);
+  font-size: clamp(32px, 4vw, 48px);
   font-weight: 500;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+.savings-funnel.content-section {
+  padding-block-start: clamp(24px, 4vh, 40px);
 }
 
 @media (width < 64rem) {
@@ -4523,22 +4549,8 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     background: var(--background);
   }
 
-  .savings-top-panel__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px 6px;
-  }
-
   .savings-top-panel__title {
-    margin: 0;
-    padding: 0;
-    font-size: clamp(18px, 4.7vw, 24px);
-    font-weight: 500;
-    color: var(--foreground);
-    line-height: 1.2;
-    white-space: nowrap;
+    padding: 10px 16px 6px;
   }
 
   /* Photo — natural aspect ratio, capped height, edge-to-edge */

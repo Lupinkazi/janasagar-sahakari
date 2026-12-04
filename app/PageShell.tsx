@@ -7,6 +7,7 @@ import { cooperativePrinciples, getPage, objectivesList } from "./site-data";
 export function PageShell({
   pageId,
   children,
+  heroAction,
   hideHero = false,
   background,
   hideSubSections = false,
@@ -14,6 +15,7 @@ export function PageShell({
 }: {
   pageId: string;
   children?: ReactNode;
+  heroAction?: ReactNode;
   hideHero?: boolean;
   background?: string;
   hideSubSections?: boolean;
@@ -25,9 +27,10 @@ export function PageShell({
     <main className={background ? "has-parallax" : undefined} id="main">
       {background && <ParallaxBackground src={background} />}
       {!hideHero && (
-        <section className="page-hero">
-          <div className="content-section__inner">
+        <section className={heroAction ? "page-hero page-hero--with-action" : "page-hero"}>
+          <div className="content-section__inner page-hero__inner">
             <h1>{page.label}</h1>
+            {heroAction}
           </div>
         </section>
       )}

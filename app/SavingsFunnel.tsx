@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FunnelChart, type FunnelStage } from "./FunnelChart";
+import { useSavingsPlan } from "./SavingsPlan";
 
 const rawStages = [
   { label: "१. ज्येष्ठ नागरिक बचत",                 rate: 7,   displayValue: "५–७%"    },
@@ -42,7 +43,6 @@ const bgFiles = [
   "आवधिक बचत — ३ वर्ष वा सो भन्दा बढी",
 ].map((n) => encodeURI(`/compressed/${n} (1).webp`));
 
-type SchemeKind = "savings" | "loans";
 type SchemeStage = FunnelStage & { image: string };
 
 const savingsStages: SchemeStage[] = rawStages.map((s, i) => ({
@@ -104,53 +104,6 @@ function topVisibleRow(scrollEl: HTMLElement, rows: HTMLElement[]): number {
   return best;
 }
 
-function PlanSelector({
-  name,
-  selected,
-  onChange,
-}: {
-  name: string;
-  selected: SchemeKind;
-  onChange: (plan: SchemeKind) => void;
-}) {
-  const savingsId = `${name}-savings`;
-  const loansId = `${name}-loans`;
-
-  return (
-    <fieldset className="savings-plan-switch">
-      <legend className="visually-hidden">योजनाको प्रकार छान्नुहोस्</legend>
-      <label
-        className={`savings-plan-switch__option${selected === "savings" ? " is-active" : ""}`}
-        htmlFor={savingsId}
-      >
-        <input
-          checked={selected === "savings"}
-          id={savingsId}
-          name={name}
-          onChange={() => onChange("savings")}
-          type="radio"
-          value="savings"
-        />
-        <span>बचत</span>
-      </label>
-      <label
-        className={`savings-plan-switch__option${selected === "loans" ? " is-active" : ""}`}
-        htmlFor={loansId}
-      >
-        <input
-          checked={selected === "loans"}
-          id={loansId}
-          name={name}
-          onChange={() => onChange("loans")}
-          type="radio"
-          value="loans"
-        />
-        <span>कर्जा</span>
-      </label>
-    </fieldset>
-  );
-}
-
 export function SavingsFunnel() {
   const reduceMotion = useReducedMotion();
 
@@ -161,7 +114,7 @@ export function SavingsFunnel() {
 
   const compactRef = useRef(false);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [plan, setPlan] = useState<SchemeKind>("savings");
+  const { plan } = useSavingsPlan();
 
   const stages = plan === "savings" ? savingsStages : loanStages;
   const active = hovered !== null ? stages[hovered] ?? null : null;
@@ -172,11 +125,10 @@ export function SavingsFunnel() {
     setHovered(index);
   }, []);
 
-  const onPlanChange = useCallback((nextPlan: SchemeKind) => {
-    setPlan(nextPlan);
+  useEffect(() => {
     setHovered(compactRef.current ? 0 : null);
     if (listRef.current) listRef.current.scrollTop = 0;
-  }, []);
+  }, [plan]);
 
   useLayoutEffect(() => {
     const chartWrap = chartWrapRef.current;
@@ -273,12 +225,9 @@ export function SavingsFunnel() {
 
       {/* ══ MOBILE: fixed top panel — title + photo (never scrolls) ═══════ */}
       <div className="savings-top-panel lg:hidden" aria-hidden="false">
-        <div className="savings-top-panel__header">
-          <p className="savings-top-panel__title">
-            {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
-          </p>
-          <PlanSelector name="savings-plan-mobile" onChange={onPlanChange} selected={plan} />
-        </div>
+        <h2 className="savings-top-panel__title">
+          {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
+        </h2>
 
         <div aria-hidden="true" className="savings-photo-mobile__frame">
           {stages.map((stage, i) => (
@@ -353,10 +302,9 @@ export function SavingsFunnel() {
       {/* ══ DESKTOP: normal 16:9 flow card ════════════════════════════════ */}
       <div className="content-section__inner hidden lg:block">
         <div className="savings-desktop-header">
-          <p className="savings-desktop-header__title">
+          <h2 className="savings-desktop-header__title">
             {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
-          </p>
-          <PlanSelector name="savings-plan-desktop" onChange={onPlanChange} selected={plan} />
+          </h2>
         </div>
         <div className="savings-stage relative mx-auto w-full max-w-[1100px] lg:aspect-video">
           {/* Desktop photo — absolute, right-side, masked */}

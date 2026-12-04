@@ -30,7 +30,7 @@ export function PageShell({
         <section className={heroAction ? "page-hero page-hero--with-action" : "page-hero"}>
           <div className="content-section__inner page-hero__inner">
             <h1>{page.label}</h1>
-            {heroAction}
+            {heroAction && <div className="page-hero__action">{heroAction}</div>}
           </div>
         </section>
       )}

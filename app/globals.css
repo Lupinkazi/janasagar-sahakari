@@ -831,13 +831,40 @@ summary:focus-visible {
 }
 
 .page-hero--with-action .page-hero__inner {
-  align-items: stretch;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
 
 .page-hero--with-action h1 {
-  text-align: right;
+  text-align: left !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-hero__action {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+/* Mobile: stack vertically */
+@media (max-width: 640px) {
+  .page-hero--with-action .page-hero__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .page-hero--with-action h1 {
+    text-align: left !important;
+  }
+  
+  .page-hero__action {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .content-section h1 {
@@ -4502,10 +4529,18 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 }
 
 .page-hero--with-action .savings-plan-switch {
-  width: 100%;
-  min-height: 60px;
-  justify-content: flex-start;
-  padding-inline: 8px;
+  width: auto;
+  min-height: auto;
+  justify-content: flex-end;
+  padding: 3px;
+}
+
+/* Mobile: full width */
+@media (max-width: 640px) {
+  .page-hero--with-action .savings-plan-switch {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .savings-desktop-header {

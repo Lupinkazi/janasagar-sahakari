@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -5,7 +6,7 @@ import { ShaderArt } from "@/components/ui/shader-art";
 import { listNotices, toHomeItem } from "@/lib/server/content";
 import { getPage, slogan } from "./site-data";
 import { Carousel } from "./Carousel";
-import { HeroNotices, HeroNoticesPlaceholder } from "./HeroNotices";
+import { HeroPrinciples } from "./HeroPrinciples";
 import { ParallaxBackground } from "./ParallaxBackground";
 import { CalendarButton } from "@/components/CalendarButton";
 
@@ -75,9 +76,7 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <Suspense fallback={<HeroNoticesPlaceholder />}>
-              <HeroNotices />
-            </Suspense>
+            <HeroPrinciples />
           </div>
         </ShaderArt>
       </section>
@@ -90,7 +89,6 @@ export default function Home() {
 
       <section className="home-section" aria-labelledby="highlights-heading">
         <div className="home-section__inner">
-          <p className="eyebrow">जानकारी</p>
           <h2 id="highlights-heading">हाम्रो संस्थाबारे जान्नुहोस्</h2>
           <ul className="card-grid">
             {highlights.map(({ id, text }) => {
@@ -109,6 +107,42 @@ export default function Home() {
               );
             })}
           </ul>
+          <article
+            aria-labelledby="payment-heading"
+            className="payment-card"
+          >
+            <div className="payment-card__layout">
+              <figure className="payment-card__figure">
+                <Image
+                  alt="जनसागर सहकारीको फोनेपे भुक्तानी QR कोड"
+                  height={727}
+                  src="/payment-qr.webp"
+                  unoptimized
+                  width={727}
+                />
+              </figure>
+              <div className="payment-card__info">
+                <h2 id="payment-heading">फोनपेबाट भुक्तानी</h2>
+                <dl className="payment-card__details">
+                  <div>
+                    <dt>संस्था</dt>
+                    <dd>जनसागर बचत तथा ऋण सहकारी संस्था लि.</dd>
+                  </div>
+                  <div>
+                    <dt>टर्मिनल नं.</dt>
+                    <dd>2222050003970962</dd>
+                  </div>
+                  <div>
+                    <dt>शाखा</dt>
+                    <dd>धापासी</dd>
+                  </div>
+                </dl>
+                <p className="payment-card__instruction">
+                  QR स्क्यान गरी भुक्तानी विवरण पुष्टि गर्नुहोस्।
+                </p>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
       </div>

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { PublicChrome } from "./PublicChrome";
+import Link from "next/link";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -48,6 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </PublicChrome>
         <div className="flex-1">{children}</div>
         <PublicChrome>
+          <section className="kym-invite" aria-labelledby="kym-invite-title">
+            <div className="content-section__inner kym-invite__row">
+              <h2 id="kym-invite-title">केवाईएम फाराम</h2>
+              <Link className="kym-invite__link" href="/forms/kym">फाराम खोल्नुहोस्</Link>
+            </div>
+          </section>
           <SiteFooter />
         </PublicChrome>
       </body>

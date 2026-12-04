@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { Resend } from "resend";
+import { getEnv } from "../../lib/server/env";
 import { LIMITS, parseContact, toLatinDigits } from "./validation";
 
 export type SendResult = { ok: true } | { ok: false; error: string };
@@ -64,9 +65,12 @@ export async function sendContactEmail(formData: FormData): Promise<SendResult> 
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
   if (overLimit(ip)) return { ok: false, error: MSG.tooMany };
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  const to = process.env.CONTACT_TO_EMAIL;
+  // Cloudflare secrets are request-time bindings. Keep process.env as a local
+  // Next.js fallback so the same action works with `.env.local` during dev.
+  const runtimeEnv = await getEnv();
+  const apiKey = runtimeEnv.RESEND_API_KEY ?? process.env.RESEND_API_KEY;
+  const from = runtimeEnv.CONTACT_FROM_EMAIL ?? process.env.CONTACT_FROM_EMAIL;
+  const to = runtimeEnv.CONTACT_TO_EMAIL ?? process.env.CONTACT_TO_EMAIL ?? "janasagar.1@gmail.com";
   if (!apiKey || !from || !to) {
     console.error("Contact form: email settings are missing");
     return { ok: false, error: MSG.failed };

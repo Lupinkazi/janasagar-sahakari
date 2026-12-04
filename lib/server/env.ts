@@ -11,6 +11,9 @@ export type AppEnv = {
   MEDIA: R2Bucket;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD_HASH?: string;
+  RESEND_API_KEY?: string;
+  CONTACT_FROM_EMAIL?: string;
+  CONTACT_TO_EMAIL?: string;
 };
 
 /**

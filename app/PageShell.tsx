@@ -1,8 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ParallaxBackground } from "./ParallaxBackground";
-import { ObjectivesList } from "./ObjectivesList";
-import { getPage, objectivesList } from "./site-data";
+import { ObjectivesList, PrinciplesList } from "./ObjectivesList";
+import { cooperativePrinciples, getPage, objectivesList } from "./site-data";
 
 export function PageShell({
   pageId,
@@ -71,7 +71,7 @@ export function PageShell({
                 />
               </>
             ) : sub.slug === "sahakari-update" ? (
-              null
+              <PrinciplesList items={cooperativePrinciples} />
             ) : (
               <p className="page-placeholder">विवरण छिट्टै थपिनेछ।</p>
             )}

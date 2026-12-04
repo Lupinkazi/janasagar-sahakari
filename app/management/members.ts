@@ -38,14 +38,14 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "src": "/management/women/01.webp"
     },
     {
-      "name": "सम्झना दाहाल",
-      "position": "सदस्य",
-      "src": "/management/women/02.webp"
-    },
-    {
       "name": "सुशीला अधिकारी",
       "position": "सदस्य",
       "src": "/management/women/03.webp"
+    },
+    {
+      "name": "सम्झना दाहाल",
+      "position": "सदस्य",
+      "src": "/management/women/02.webp"
     }
   ],
   "audit": [
@@ -99,21 +99,6 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "src": "/management/staff/03.webp"
     },
     {
-      "name": "प्रवचन चौधरी",
-      "position": "बजार प्रमुख",
-      "src": "/management/staff/04.webp"
-    },
-    {
-      "name": "अमृता भण्डारी",
-      "position": "कार्यालय सहयोगी",
-      "src": "/management/staff/05.webp"
-    },
-    {
-      "name": "निर्जला देवकोटा",
-      "position": "सहायक (बजार)",
-      "src": "/management/staff/06.webp"
-    },
-    {
       "name": "रोजिता खत्री",
       "position": "व. सहायक (क्यासियर)",
       "src": "/management/staff/07.webp"
@@ -124,9 +109,24 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "src": "/management/staff/08.webp"
     },
     {
+      "name": "प्रवचन चौधरी",
+      "position": "बजार प्रमुख",
+      "src": "/management/staff/04.webp"
+    },
+    {
       "name": "सुनिता श्रेष्ठ",
       "position": "व. सहायक (बजार)",
       "src": "/management/staff/09.webp"
+    },
+    {
+      "name": "निर्जला देवकोटा",
+      "position": "सहायक (बजार)",
+      "src": "/management/staff/06.webp"
+    },
+    {
+      "name": "अमृता भण्डारी",
+      "position": "कार्यालय सहयोगी",
+      "src": "/management/staff/05.webp"
     }
   ],
   "board": [
@@ -151,14 +151,14 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "src": "/management/board/04.webp"
     },
     {
-      "name": "अञ्जु खत्री",
-      "position": "सदस्य",
-      "src": "/management/board/05.webp"
-    },
-    {
       "name": "केशव प्रसाद घिमिरे",
       "position": "सदस्य",
       "src": "/management/board/06.webp"
+    },
+    {
+      "name": "सुजन बाबु भट्ट",
+      "position": "सदस्य",
+      "src": "/management/board/09.webp"
     },
     {
       "name": "रूपनारायण श्रेष्ठ",
@@ -166,17 +166,22 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "src": "/management/board/07.webp"
     },
     {
+      "name": "अञ्जु खत्री",
+      "position": "सदस्य",
+      "src": "/management/board/05.webp"
+    },
+    {
       "name": "शोभा भट्ट खनाल",
       "position": "सदस्य",
       "src": "/management/board/08.webp"
-    },
-    {
-      "name": "सुजन बाबु भट्ट",
-      "position": "सदस्य",
-      "src": "/management/board/09.webp"
     }
   ],
   "advisors": [
+    {
+      "name": "राजेन्द्र राज कँडेल",
+      "position": "",
+      "src": "/management/advisors/03.webp"
+    },
     {
       "name": "आशा ओझा दाहाल",
       "position": "",
@@ -186,11 +191,6 @@ export const committeeMembers: Record<string, CommitteeMember[]> = {
       "name": "टोपनाथ न्यौपाने",
       "position": "",
       "src": "/management/advisors/02.webp"
-    },
-    {
-      "name": "राजेन्द्र राज कँडेल",
-      "position": "",
-      "src": "/management/advisors/03.webp"
     }
   ]
 };

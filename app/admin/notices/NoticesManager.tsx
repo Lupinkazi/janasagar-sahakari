@@ -148,7 +148,7 @@ export function NoticesManager({ notices }: { notices: Notice[] }) {
         <div>
           <p className="eyebrow">सामग्री</p>
           <h1>सूचना / स्लाइडर</h1>
-          <p>यहाँका सूचनाहरू गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा यही क्रममा देखिन्छन्।</p>
+          <p>यहाँका सूचनाहरू गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा मात्र, यही क्रममा देखिन्छन्। गृहपृष्ठको ‘सहकारीका सिद्धान्तहरू’ प्यानलमा असर पर्दैन।</p>
         </div>
         <div className="admin-page-header__actions">
           <a className="btn btn--outline" href="/notices" rel="noopener" target="_blank">

@@ -445,6 +445,10 @@ summary:focus-visible {
   padding: clamp(24px, 4vh, 32px) 0;
 }
 
+.carousel-section > .home-section__inner {
+  margin-bottom: .75rem;
+}
+
 .carousel-container {
   display: grid;
   grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
@@ -865,6 +869,41 @@ summary:focus-visible {
 }
 
 /* Footer */
+.kym-invite {
+  background: var(--cyan-soft);
+  color: var(--deep-teal);
+  padding-block: 1.5rem;
+}
+
+.kym-invite__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.kym-invite__row h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.kym-invite__link {
+  background: var(--deep-teal);
+  color: white;
+  padding: .75rem 1.25rem;
+  border-radius: .5rem;
+  font-weight: 600;
+}
+
+.kym-invite__link:hover {
+  text-decoration: underline;
+}
+
+@media print {
+  .kym-invite { display: none; }
+}
+
 .site-footer {
   position: relative;
   background:
@@ -1081,6 +1120,23 @@ summary:focus-visible {
   content: none;
 }
 
+.principles-list {
+  list-style: none;
+  padding-inline-start: 0;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 700;
+}
+
+.principles-list > li {
+  scroll-margin-top: 72px;
+  display: block;
+  margin-top: clamp(20px, 4vw, 24px);
+  line-height: 1.85;
+}
+
+.principles-list .objectives-anim { margin-top: 0; }
+.principles-list .objectives-anim > p { margin-bottom: 0; }
+
 .objectives-anim {
   margin-top: clamp(20px, 4vw, 24px);
   color: var(--foreground);
@@ -1091,7 +1147,8 @@ summary:focus-visible {
 }
 .objectives-anim > p {
   margin: 0 0 clamp(18px, 4vw, 22px);
-  text-align: left;
+  width: 100%;
+  text-align: justify;
 }
 .objectives-anim .tr-line-wrapper {
   margin-left: 0;
@@ -1641,6 +1698,92 @@ li {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+.payment-card {
+  container: payment-card / inline-size;
+  inline-size: 100%;
+  margin-block-start: clamp(24px, 4vw, 36px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: 24px;
+  background: var(--surface);
+  padding: clamp(12px, 2vw, 24px);
+  box-shadow: 0 10px 24px rgb(18 52 59 / 8%);
+}
+.payment-card__layout {
+  display: grid;
+  grid-template-columns: clamp(12rem, 24cqi, 16.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3cqi, 32px);
+}
+.payment-card__figure {
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-tint);
+  padding: 6px;
+}
+.payment-card__figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+}
+.payment-card__info {
+  min-inline-size: 0;
+}
+.payment-card__info h2 {
+  margin: 0 0 12px;
+  color: var(--deep-teal);
+  font-size: clamp(1.25rem, 1rem + 0.8cqi, 1.75rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.payment-card__details {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.payment-card__details > div {
+  display: grid;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.payment-card__details dt {
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.payment-card__details dd {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.payment-card__instruction {
+  margin: 12px 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+@container payment-card (max-width: 32rem) {
+  .payment-card__layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 20px;
+  }
+  .payment-card__figure {
+    inline-size: min(100%, 16.5rem);
+  }
+  .payment-card__info {
+    inline-size: 100%;
+  }
 }
 .home-section {
   padding: clamp(40px, 6vh, 96px) clamp(16px, 4vw, 24px);

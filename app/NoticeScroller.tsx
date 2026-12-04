@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 /**
- * Vertical scroller for the hero notices. The edge fades are pure CSS (a mask driven by
+ * Vertical scroller for the homepage principles panel. The edge fades are pure CSS (a mask driven by
  * a scroll timeline, see `.hero-notices__list` in globals.css). This only fills in for
  * browsers without scroll-driven animations: it marks which edges have more content.
  */

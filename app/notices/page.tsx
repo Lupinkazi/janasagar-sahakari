@@ -59,6 +59,14 @@ export default function Page({
       >
         <SelectedNotice searchParams={searchParams} />
       </Suspense>
+      <section className="kym-invite" aria-labelledby="ncra-heading">
+        <div className="content-section__inner kym-invite__row">
+          <h2 id="ncra-heading">राष्ट्रिय सहकारी नियमन प्राधिकरण</h2>
+          <a className="kym-invite__link" href="https://ncra.gov.np/category/1450/">
+            प्राधिकरणका सूचनाहरू हेर्नुहोस्
+          </a>
+        </div>
+      </section>
     </PageShell>
   );
 }

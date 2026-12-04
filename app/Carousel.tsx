@@ -241,6 +241,11 @@ export function Carousel({
       className={`carousel-section${vertical ? " carousel-section--vertical" : ""}`}
       aria-label={label}
     >
+      {!vertical && (
+        <div className="home-section__inner">
+          <h2 className="eyebrow" style={{ color: "#000", fontSize: "clamp(1.625rem, 1.1rem + 1.6vw, 2.625rem)" }}>सूचनाहरू</h2>
+        </div>
+      )}
       <div
         className="carousel-container"
         onFocus={(e) => {

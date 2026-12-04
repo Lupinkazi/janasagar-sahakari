@@ -182,7 +182,7 @@ export const TextAnimation: React.FC<TextAnimationProps> = ({
     const onResize = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        hasPlayed.current = false;
+        // Don't reset hasPlayed - keep animation state after it's played once
         setResizeTick((t) => t + 1);
       }, 200);
     };

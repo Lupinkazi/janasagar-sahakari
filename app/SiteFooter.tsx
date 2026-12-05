@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { officeAddress, officeEmail, officePhones } from "./contact/details";
 import { getPage, navPages, orgName, socialLinks } from "./site-data";
 
 const savings = getPage("savings");
@@ -89,6 +90,18 @@ export function SiteFooter() {
             </li>
           </ul>
         </nav>
+        <section className="site-footer__col site-footer__contact" aria-labelledby="footer-contact">
+          <h2 id="footer-contact">सम्पर्क</h2>
+          <address>
+            <ul>
+              <li>{officeAddress}</li>
+              {officePhones.map(({ label, number }) => (
+                <li key={number}><a href={`tel:${number}`}>{label}</a></li>
+              ))}
+              <li><a href={`mailto:${officeEmail}`}>{officeEmail}</a></li>
+            </ul>
+          </address>
+        </section>
       </div>
 
 

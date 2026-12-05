@@ -574,6 +574,10 @@ summary:focus-visible {
 
 /* Stacks up to small-tablet / phone-landscape widths, where a 600px image left the text a sliver. */
 @media (width < 56em) {
+  .carousel-section > .home-section__inner {
+    width: min(100% - clamp(32px, 6vw, 48px), 1120px);
+  }
+
   .carousel-container {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -944,6 +948,33 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
+@media (width < 40em) {
+  .kym-invite {
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin-inline: auto;
+    padding: .5rem .75rem;
+    border-radius: .75rem;
+  }
+
+  .kym-invite__row {
+    justify-content: center;
+    gap: .5rem .875rem;
+  }
+
+  .kym-invite__row h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .kym-invite__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .375rem .75rem;
+  }
+}
+
 @media print {
   .kym-invite { display: none; }
 }
@@ -966,7 +997,7 @@ summary:focus-visible {
 
 .site-footer__inner {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: 1.5fr repeat(3, 1fr) 1.25fr;
   gap: clamp(32px, 6vw, 48px);
   width: min(100% - clamp(32px, 6vw, 48px), 1600px);
   margin: 0 auto;
@@ -1028,6 +1059,12 @@ summary:focus-visible {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.site-footer__contact address {
+  font-style: normal;
+  color: var(--fog);
+  overflow-wrap: anywhere;
 }
 
 .site-footer__col a {
@@ -2649,16 +2686,12 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   .management-members {
     display: block;
     width: 100%;
-    max-width: 100%;
-    align-self: unset;
-    /* Bleed to section edges so the scroll track reaches the screen edge */
-    margin-inline: calc(-1 * clamp(16px, 4vw, 24px));
-    width: calc(100% + 2 * clamp(16px, 4vw, 24px));
+    min-width: 0;
     position: relative;
   }
 
   /* Right-edge fade: signals more cards exist off-screen */
-  .management-members::after {
+  .management-members:has(.member-scroll-track[data-active="true"])::after {
     content: "";
     position: absolute;
     top: 0;
@@ -2675,14 +2708,16 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    gap: clamp(14px, 3.5vw, 18px);
+    --member-gap: clamp(14px, 3.5vw, 18px);
+    gap: var(--member-gap);
+    justify-content: safe center;
     overflow-x: auto;
     overflow-y: visible;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    padding: 8px clamp(16px, 4vw, 24px) clamp(16px, 4vw, 20px);
+    padding: 0;
     /* Reset the desktop stacking — no grid-area overlap on mobile */
     grid-area: unset;
     /* Hidden state: collapsed and invisible */
@@ -2711,13 +2746,13 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   .management-members__grid[data-count="2"],
   .management-members__grid[data-count="3"] {
     grid-template-columns: unset;
-    justify-content: unset;
+    justify-content: safe center;
     align-content: unset;
   }
 
   .member-card {
     /* ~3 cards visible on a 390 px phone, ~4 on a wider one */
-    flex: 0 0 clamp(100px, 27vw, 128px);
+    flex: 0 0 min(128px, calc((100% - 2 * var(--member-gap)) / 3));
     scroll-snap-align: start;
     min-width: 0;
   }

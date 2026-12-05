@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PageShell } from "../PageShell";
 import { ContactForm } from "./ContactForm";
 import { OfficeMap } from "./OfficeMap";
+import { officeAddress, officeEmail, officePhones } from "./details";
 
 export const metadata: Metadata = { title: "सम्पर्क | जनसागर सहकारी" };
 
@@ -21,7 +22,7 @@ const svgProps = {
 const details: { label: string; lines: string[]; icon: ReactNode }[] = [
   {
     label: "कार्यालय ठेगाना",
-    lines: ["जनसागर सहकारी संस्था लि.", "नयाँबजार-१६, काठमाडौं, नेपाल"],
+    lines: ["जनसागर सहकारी संस्था लि.", officeAddress],
     icon: (
       <svg {...svgProps}>
         <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
@@ -31,7 +32,7 @@ const details: { label: string; lines: string[]; icon: ReactNode }[] = [
   },
   {
     label: "सम्पर्क नम्बर",
-    lines: ["०१-४९६१३७७", "०१-४९५७०१५", "९८२०११४८४३"],
+    lines: officePhones.map((phone) => phone.label),
     icon: (
       <svg {...svgProps}>
         <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />
@@ -40,7 +41,7 @@ const details: { label: string; lines: string[]; icon: ReactNode }[] = [
   },
   {
     label: "इमेल ठेगाना",
-    lines: ["janasagar.1@gmail.com"],
+    lines: [officeEmail],
     icon: (
       <svg {...svgProps}>
         <rect height="14" rx="2" width="18" x="3" y="5" />

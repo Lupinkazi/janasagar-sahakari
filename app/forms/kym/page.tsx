@@ -3,7 +3,7 @@ import { ParallaxBackground } from "../../ParallaxBackground";
 import { KYMForm } from "../KYMForm";
 import "../kym-form.css";
 
-export const metadata: Metadata = { title: "केवाईएम फाराम | जनसागर सहकारी" };
+export const metadata: Metadata = { title: "KYM फाराम | जनसागर सहकारी" };
 
 export default function Page() {
   return (

@@ -40,23 +40,28 @@ function RoutedPrinciples({ items }: PrinciplesProps) {
   const requested = useSearchParams().get("highlight");
   const selected = items.find((item) => item.id === requested);
   useLayoutEffect(() => {
-    if (!selected || window.location.hash !== `#${selected.id}`) return;
+    if (!selected) return;
     let active = true;
-    // Wait longer on mobile for fonts and layout to stabilize
-    const delay = window.innerWidth < 768 ? 800 : 400;
+    let highlight: Animation | undefined;
     void document.fonts.ready.then(() => {
-      setTimeout(() => {
-        if (active) {
-          const element = document.getElementById(selected.id);
-          if (element) {
-            element.scrollIntoView({ block: "center", behavior: "smooth" });
-          }
-        }
-      }, delay);
+      const target = document.getElementById(selected.id);
+      if (!active || !target) return;
+      target.scrollIntoView({ block: "center", behavior: "instant" });
+      const color = "#bce8e9";
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      highlight = target.animate(
+        reducedMotion ? [{ backgroundColor: color }] : [
+          { backgroundColor: color },
+          { backgroundColor: color, offset: 0.35 },
+          { backgroundColor: "transparent" },
+        ],
+        { duration: reducedMotion ? 0 : 2400, fill: reducedMotion ? "forwards" : "none" },
+      );
     });
-    return () => { active = false; };
+    return () => { active = false; highlight?.cancel(); };
   }, [selected]);
-  return <PrincipleRows items={items} animate={selected?.id ?? "all"} />;
+
+  return <PrincipleRows items={items} animate={selected ? null : "all"} />;
 }
 
 export function PrinciplesList({ items }: PrinciplesProps) {

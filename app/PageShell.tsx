@@ -50,7 +50,7 @@ export function PageShell({
               <>
                 <p
                   className="page-placeholder"
-                  style={{ fontSize: 19, fontWeight: 700 }}
+                  style={{ fontSize: "1.1875rem", fontWeight: 700 }}
                 >
                   सदस्यहरुलाई संस्थाप्रति जिम्मेवार बनाउँदै सहकारी अभियानमा एक अग्रणी संस्थाको रुपमा स्थापित हुने ।
                 </p>

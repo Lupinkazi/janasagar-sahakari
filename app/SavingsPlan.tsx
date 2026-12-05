@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useState, type ReactNode } from "react";
 
 export type SavingsPlanKind = "savings" | "loans";
 
@@ -13,6 +13,11 @@ const SavingsPlanContext = createContext<SavingsPlanContextValue | null>(null);
 
 export function SavingsPlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlan] = useState<SavingsPlanKind>("savings");
+
+  useLayoutEffect(() => {
+    // Enter at the plan selector, unless the link targets a specific section.
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
 
   return (
     <SavingsPlanContext.Provider value={{ plan, setPlan }}>

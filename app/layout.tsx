@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Noto_Serif_Devanagari } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
@@ -12,10 +12,10 @@ const inter = Inter({
   display: "swap",
 });
 
-const devanagari = Noto_Sans_Devanagari({
+const devanagari = Noto_Serif_Devanagari({
   variable: "--font-devanagari",
   subsets: ["devanagari", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
   display: "swap",
 });
 

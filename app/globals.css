@@ -48,6 +48,11 @@
 }
 
 :root {
+  --type-body: clamp(1rem, .96rem + .2vw, 1.125rem);
+  --type-h1: clamp(2rem, 1.55rem + 2vw, 3.25rem);
+  --type-h2: clamp(1.625rem, 1.3rem + 1.3vw, 2.5rem);
+  --type-h3: clamp(1.25rem, 1.1rem + .65vw, 1.75rem);
+  --type-h4: clamp(1.125rem, 1.05rem + .35vw, 1.375rem);
   color-scheme: light;
   --background: #f8fbfc;
   --foreground: #18343b;
@@ -86,7 +91,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--surface-tint);
   --color-muted-foreground: var(--ink-secondary);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-inter), var(--font-devanagari), serif;
 }* {
   box-sizing: border-box;
 }
@@ -102,8 +107,15 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), var(--font-devanagari), sans-serif;
-  font-size: 1rem;
+  font-size: var(--type-body);
   line-height: 1.55;
+}
+
+@layer base {
+  h1 { font-size: var(--type-h1); }
+  h2 { font-size: var(--type-h2); }
+  h3 { font-size: var(--type-h3); }
+  h4 { font-size: var(--type-h4); }
 }
 
 a {
@@ -150,7 +162,7 @@ summary:focus-visible {
 
 .site-logo__name span:first-child {
   color: var(--primary-strong);
-  font-size: 1.6875rem;
+  font-size: clamp(1.5rem, 1.25rem + .5vw, 1.75rem);
 }
 
 .site-logo img {
@@ -179,7 +191,7 @@ summary:focus-visible {
   border-radius: 9999px;
   padding: 0 16px;
   color: var(--ink-secondary);
-  font-size: 1.125rem;
+  font-size: clamp(1rem, .95rem + .2vw, 1.125rem);
   font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
@@ -229,7 +241,7 @@ summary:focus-visible {
 .content-section h2 {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(28px, 3.2vw, 42px);
+  font-size: var(--type-h2);
   font-weight: 500;
   line-height: 1.25;
 }
@@ -479,7 +491,7 @@ summary:focus-visible {
 .carousel-card__title {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -488,7 +500,7 @@ summary:focus-visible {
   max-width: 640px;
   margin: 0;
   color: var(--ink-secondary);
-  font-size: 1.125rem;
+  font-size: var(--type-body);
   line-height: 1.6;
 }
 
@@ -588,7 +600,7 @@ summary:focus-visible {
   }
 
   .carousel-card__description {
-    font-size: clamp(0.9375rem, 2.5vw, 1rem);
+    font-size: var(--type-body);
   }
 
   .carousel-previews {
@@ -605,11 +617,11 @@ summary:focus-visible {
 /* Additional optimization for very small screens */
 @media (width < 400px) {
   .carousel-card__title {
-    font-size: clamp(20px, 5.5vw, 28px);
+    font-size: clamp(1.25rem, 5.5vw, 1.75rem);
   }
   
   .carousel-card__description {
-    font-size: 0.9375rem;
+    font-size: var(--type-body);
   }
 }
 
@@ -822,7 +834,7 @@ summary:focus-visible {
   margin: 0;
   text-wrap: balance;
   color: var(--primary-strong);
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: var(--type-h1);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -874,7 +886,7 @@ summary:focus-visible {
 .content-section h1 {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(28px, 3.2vw, 42px);
+  font-size: var(--type-h1);
   font-weight: 500;
   line-height: 1.25;
 }
@@ -1133,7 +1145,7 @@ summary:focus-visible {
   }
   
   .site-footer__col a {
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 }
 
@@ -1204,7 +1216,7 @@ summary:focus-visible {
 .principles-list {
   list-style: none;
   padding-inline-start: 0;
-  font-size: clamp(17px, 1.5vw, 21px);
+  font-size: var(--type-body);
   font-weight: 700;
 }
 
@@ -1221,7 +1233,7 @@ summary:focus-visible {
 .objectives-anim {
   margin-top: clamp(20px, 4vw, 24px);
   color: var(--foreground);
-  font-size: clamp(17px, 1.5vw, 21px);
+  font-size: var(--type-body);
   font-weight: 700;
   line-height: 1.85;
   letter-spacing: 0;
@@ -1432,7 +1444,7 @@ summary:focus-visible {
   top: 8px;
   left: 52px;
   color: #b3121f;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.3;
   white-space: nowrap;
@@ -1445,7 +1457,7 @@ summary:focus-visible {
 
 @media (max-width: 640px) {
   .office-map__label {
-    font-size: 16px;
+    font-size: 1rem;
     white-space: normal;
     width: 180px;
   }
@@ -1462,7 +1474,7 @@ summary:focus-visible {
   background: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   color: var(--foreground);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
   animation: office-hint-blink 3s ease-in-out infinite;
@@ -1489,7 +1501,7 @@ summary:focus-visible {
   background: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
   color: var(--foreground);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   pointer-events: none;
   z-index: 500;
@@ -1529,7 +1541,7 @@ summary:focus-visible {
   background: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   color: var(--foreground);
-  font-size: 18px;
+  font-size: 1.125rem;
   cursor: pointer;
   transition: transform 0.2s ease;
 }
@@ -1772,7 +1784,7 @@ li {
   max-inline-size: 44rem;
   margin: 0;
   color: var(--ink-secondary);
-  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.5rem);
+  font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem);
   line-height: 1.6;
 }
 .hero__actions {
@@ -1912,7 +1924,7 @@ li {
 }
 .home-section h2 {
   margin: 0;
-  font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.625rem);
+  font-size: var(--type-h2);
   font-weight: 500;
   line-height: 1.3;
 }
@@ -1949,14 +1961,14 @@ li {
 }
 .card h3 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.8vw, 1.5rem);
+  font-size: var(--type-h3);
   font-weight: 500;
   line-height: 1.3;
 }
 .card p {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: clamp(0.9375rem, 2.2vw, 1.0625rem);
+  font-size: var(--type-body);
   line-height: 1.55;
 }
 .card--cyan p {
@@ -2167,7 +2179,7 @@ html {
 .desktop-navigation .navigation-link {
   min-height: 44px;
   padding: 0 12px;
-  font-size: 1.125rem;
+  font-size: clamp(1rem, .95rem + .2vw, 1.125rem);
 }
 .navigation-link[aria-current="page"] {
   background: var(--cyan-soft);
@@ -2553,7 +2565,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 .management-slider__link {
   display: inline-block;
   color: var(--foreground);
-  font-size: clamp(20px, 2.6vw, 30px);
+  font-size: clamp(1.25rem, 2.6vw, 1.875rem);
   font-weight: 800;
   line-height: 1.4;
   text-decoration: none;
@@ -2659,7 +2671,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 .member-card__name {
   margin: 12px 0 0;
   color: var(--foreground);
-  font-size: 14.5px;
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -2669,7 +2681,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   margin: 3px 0 0;
   color: var(--foreground);
   opacity: 0.6;
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 
@@ -2762,15 +2774,15 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
 
   .member-card__name {
-    font-size: clamp(11.5px, 2.8vw, 13px);
+    font-size: 0.9375rem;
   }
 
   .member-card__role {
-    font-size: clamp(10px, 2.3vw, 11.5px);
+    font-size: 0.8125rem;
   }
 
   .management-slider__link {
-    font-size: clamp(18px, 4.5vw, 24px);
+    font-size: clamp(1.125rem, 4.5vw, 1.5rem);
   }
 
   /* Scroll progress bar: thin pill below the carousel */
@@ -2954,7 +2966,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   left: 18px;
   bottom: 14px;
   color: var(--on-dark);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: left;
   opacity: 0;
@@ -3076,7 +3088,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 }
 
 .circular-gallery__count {
-  font-size: clamp(36px, 6vw, 56px);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -3084,7 +3096,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 
 .circular-gallery__total {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-secondary);
 }
 
@@ -3241,7 +3253,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   border-radius: 0 0 calc(var(--radius-lg) - 6px) calc(var(--radius-lg) - 6px);
   background: linear-gradient(to top, rgba(18, 52, 59, 0.75), rgba(18, 52, 59, 0));
   color: var(--on-dark);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   text-align: left;
   opacity: 0;
@@ -3284,7 +3296,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 
 .content-section .endless-gallery__title h2 {
   color: var(--deep-teal);
-  font-size: clamp(26px, 4.4vw, 56px);
+  font-size: clamp(1.625rem, 4.4vw, 3.5rem);
   font-weight: 600;
   line-height: 1.15;
   text-shadow: 0 2px 24px rgba(255, 255, 255, 0.9);
@@ -3358,7 +3370,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
 
   .content-section .endless-gallery__title h2 {
-    font-size: clamp(18px, 5vw, 28px);
+    font-size: clamp(1.125rem, 5vw, 1.75rem);
   }
 }
 
@@ -3438,7 +3450,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 .gallery-lightbox__figure figcaption {
   display: flex;
   gap: 16px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   opacity: 0.85;
 }
 
@@ -3844,7 +3856,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
   
   .notice-panel .carousel-card__title {
-    font-size: clamp(20px, 5vw, 28px);
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
   }
   
   .notice-panel .carousel-card__description {
@@ -3958,7 +3970,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
   
   .hero__lead {
-    font-size: clamp(1.125rem, 0.9rem + 0.6vw, 1.375rem);
+    font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem);
   }
   
   .site-footer__inner {
@@ -4048,7 +4060,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     font-size: clamp(1.75rem, 4vw, 2.5rem);
   }
   .hero__lead {
-    font-size: clamp(1rem, 2.5vw, 1.125rem);
+    font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem);
   }
   .content-section {
     padding: clamp(24px, 5vh, 32px) clamp(16px, 4vw, 24px);
@@ -4587,7 +4599,7 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 .savings-funnel h2.savings-desktop-header__title {
   margin: 0;
   color: var(--foreground);
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 500;
   line-height: 1.2;
   text-wrap: balance;

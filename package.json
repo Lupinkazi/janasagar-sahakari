@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
-    "@opennextjs/cloudflare": "https://pkg.pr.new/@opennextjs/cloudflare@1318",
+    "@opennextjs/cloudflare": "file:vendor/opennext-cloudflare-1.20.17-pr1318.tgz",
     "clsx": "^2.1.1",
     "docx": "^9.16.2",
     "file-saver": "^2.0.5",

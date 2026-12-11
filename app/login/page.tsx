@@ -28,8 +28,10 @@ export default function LoginPage() {
       </Suspense>
       <section className="login-card" aria-labelledby="login-heading">
         <header className="login-card__header">
-          <Image alt="" className="login-card__logo" height={64} src="/janasagar_logo.webp" width={64} />
-          <p className="eyebrow">{orgName}</p>
+          <div className="login-card__brand">
+            <Image alt="" className="login-card__logo" height={64} src="/janasagar_logo.webp" width={64} />
+            <span>{orgName}</span>
+          </div>
           <h1 id="login-heading">प्रशासक लगइन</h1>
           <p className="login-card__lead">सामग्री व्यवस्थापन गर्न आफ्नो इमेल र पासवर्ड प्रयोग गर्नुहोस्।</p>
         </header>

@@ -1,0 +1,4 @@
+.carousel-section--vertical .notice-panel :is(.carousel-card__description, .carousel-card__details),
+.kym-invite__list .kym-invite__link {
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+}

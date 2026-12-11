@@ -49,8 +49,8 @@ export function PageShell({
             {sub.slug === "goal" ? (
               <>
                 <p
-                  className="page-placeholder"
-                  style={{ fontSize: "1.1875rem", fontWeight: 700 }}
+                  className="type-body-lg"
+                  style={{ marginTop: 16, color: "var(--ink)", textAlign: "justify" }}
                 >
                   सदस्यहरुलाई संस्थाप्रति जिम्मेवार बनाउँदै सहकारी अभियानमा एक अग्रणी संस्थाको रुपमा स्थापित हुने ।
                 </p>

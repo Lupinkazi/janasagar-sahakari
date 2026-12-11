@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./notices.css";
 import { Suspense } from "react";
 import { listNotices, toNoticeItem } from "@/lib/server/content";
 import { Carousel } from "../Carousel";
@@ -59,12 +60,20 @@ export default function Page({
       >
         <SelectedNotice searchParams={searchParams} />
       </Suspense>
-      <section className="kym-invite" aria-labelledby="ncra-heading">
-        <div className="content-section__inner kym-invite__row">
-          <h2 id="ncra-heading">राष्ट्रिय सहकारी नियमन प्राधिकरण</h2>
-          <a className="kym-invite__link" href="https://ncra.gov.np/category/1450/">
-            प्राधिकरणका सूचनाहरू हेर्नुहोस्
-          </a>
+      <section className="kym-invite" aria-label="सहकारी निकायहरू">
+        <div className="content-section__inner kym-invite__list">
+          <div className="kym-invite__row">
+            <h2 id="ncra-heading">राष्ट्रिय सहकारी नियमन प्राधिकरण</h2>
+            <a className="kym-invite__link btn--slow-transition" href="https://ncra.gov.np/category/1450/">
+              प्राधिकरणका सूचनाहरू हेर्नुहोस्
+            </a>
+          </div>
+          <div className="kym-invite__row">
+            <h2 id="ocor-heading">सहकारी रजिष्ट्रारको कार्यालय</h2>
+            <a className="kym-invite__link btn--slow-transition" href="https://ocor.gov.np" target="_blank" rel="noopener noreferrer">
+              कार्यालयका सूचनाहरू हेर्नुहोस्
+            </a>
+          </div>
         </div>
       </section>
     </PageShell>

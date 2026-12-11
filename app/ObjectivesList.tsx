@@ -4,11 +4,14 @@ import { TextAnimation } from "./TextAnimation";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 
-const numerals = new Intl.NumberFormat("ne-NP-u-nu-deva");
+// Deterministic Devanagari digits: `Intl` numeral systems differ between the
+// Node server and the browser, which caused a hydration mismatch.
+const toNepaliDigits = (n: number) =>
+  String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
 
 const reveal = {
   animateOnScroll: true,
-  blockColor: "#087f8b",
+  blockColor: "#27834F",
   className: "objectives-anim",
   duration: 0.7,
   stagger: 0.08,
@@ -77,7 +80,7 @@ export function ObjectivesList({ items }: { items: readonly string[] }) {
     <TextAnimation {...reveal}>
       {items.map((item, i) => (
         <p key={i}>
-          {numerals.format(i + 1)}. {item}
+          {toNepaliDigits(i + 1)}. {item}
         </p>
       ))}
     </TextAnimation>

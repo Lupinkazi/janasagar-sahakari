@@ -96,3 +96,24 @@ export async function prepareTestimonialImage(file: File) {
     bitmap.close();
   }
 }
+
+/**
+ * Home-page ad creative. Static images are scaled down so they stay light; GIFs keep
+ * their animation and videos are uploaded untouched (the Worker stores them as-is).
+ */
+export async function prepareAdMedia(file: File) {
+  if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
+  let bitmap: ImageBitmap | null = null;
+  try {
+    bitmap = await load(file);
+    const { maxWidth, maxHeight } = IMAGE_SIZES.ad;
+    if (bitmap.width <= maxWidth && bitmap.height <= maxHeight && file.size <= 2 * 1024 * 1024) return file;
+    const fitted = fit(bitmap, maxWidth, maxHeight);
+    return asFile(await encode(fitted.canvas), "ad");
+  } catch {
+    // An image the browser can't decode here is still sent, and the Worker checks its real type.
+    return file;
+  } finally {
+    bitmap?.close();
+  }
+}

@@ -21,7 +21,6 @@ export function IntroText({ paragraphs }: { paragraphs: readonly string[] }) {
       {paragraphs.map((text, i) => {
         return (
           <TextReveal
-            className={i === 0 ? "intro__lead" : undefined}
             delay={delays[i]}
             key={i}
             per="word"

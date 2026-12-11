@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { readdir, stat, mkdir } from 'fs/promises';
-import { join, extname, basename } from 'path';
+import { join, extname } from 'path';
 
 const PUBLIC_DIR = './public';
 const BACKUP_DIR = './public-backup';
@@ -29,7 +29,6 @@ async function getImageFiles(dir, files = []) {
 
 async function optimizeImage(inputPath) {
   const ext = extname(inputPath);
-  const name = basename(inputPath, ext);
   const outputPath = inputPath.replace(ext, '.webp');
   
   // Skip if already webp
@@ -80,7 +79,7 @@ async function main() {
   try {
     await mkdir(BACKUP_DIR, { recursive: true });
     console.log(`📁 Backup directory ready: ${BACKUP_DIR}\n`);
-  } catch (error) {
+  } catch {
     // Directory might already exist
   }
   

@@ -28,7 +28,7 @@ export type ShaderArtProps = {
 type Colors = Required<NonNullable<ShaderArtProps["colors"]>>;
 type Live = Colors & Omit<ShaderArtProps, "children" | "className" | "colors" | "image">;
 type Gl = WebGLRenderingContext;
-type Env = { canvas: HTMLCanvasElement; gl: Gl; lost: (on: boolean) => void };
+type Env = { canvas: HTMLCanvasElement; gl: Gl; present?: () => void; lost: (on: boolean) => void; onPaint: () => void };
 type Scene = NonNullable<ReturnType<typeof buildScene>>;
 
 const RANGE = { intensity: [0, 1, 0.7], scale: [0.25, 4, 1], speed: [0, 4, 1] }; // min, max, default
@@ -219,9 +219,9 @@ function within(live: Live, key: keyof typeof RANGE) {
   return Number.isFinite(value) ? Math.min(Math.max(value, min), max) : preset;
 }
 
-/** Canvas pixels for a CSS size: the device ratio up to 2, within the pixel budget. */
+/** Cap the decorative field independently of text and video resolution. */
 function pixelsFor({ height, width }: { height: number; width: number }) {
-  const ratio = Math.min(window.devicePixelRatio || 1, LIMITS.dpr);
+  const ratio = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : LIMITS.dpr);
   const area = Math.max(1, width * height * ratio ** 2);
   const fit = ratio * Math.min(1, Math.sqrt(LIMITS.pixels / area));
   return [width, height].map((side) => Math.max(1, Math.floor(side * fit)));
@@ -239,20 +239,20 @@ class Field {
   private source: HTMLImageElement | null = null;
   private texture: WebGLTexture | null = null;
   private live: Live | null = null;
-  private box: { height: number; width: number };
+  private pixels: number[];
   private onScreen = true;
   private frame = 0;
   private last = 0;
   private time = LIMITS.start;
   private fade = 0;
-  /** `cx`, `cy`: where the pointer is on the page; `x`, `y`: where the field has followed to. */
-  private pointer = { cx: 0, cy: 0, over: false, pull: 0, x: 0, y: 0 };
+  private painted = false;
+  private pointer = { aimX: 0, aimY: 0, over: false, pull: 0, x: 0, y: 0 };
 
   constructor(env: Env, scene: Scene | null, textured: boolean) {
     this.env = env;
     this.textured = textured;
     this.release(scene);
-    this.box = env.canvas.getBoundingClientRect();
+    this.pixels = pixelsFor(env.canvas.getBoundingClientRect());
     this.watch();
   }
 
@@ -287,6 +287,7 @@ class Field {
 
   /** Puts `next` in place of the scene and deletes the old GL objects (no-ops when lost). */
   private release(next: Scene | null) {
+    this.painted = false;
     // biome-ignore lint/correctness/useHookAtTopLevel: WebGL's useProgram, not a React hook
     this.env.gl.useProgram(next?.program ?? null);
     this.env.gl.deleteProgram(this.scene?.program ?? null);
@@ -322,7 +323,8 @@ class Field {
   }
 
   private watch() {
-    const root = this.env.canvas.parentElement ?? this.env.canvas;
+    const root = this.env.canvas.closest<HTMLElement>("[data-shader-interaction-root]")
+      ?? this.env.canvas.parentElement ?? this.env.canvas;
     const resize = new ResizeObserver(() => this.see());
     const screen = new IntersectionObserver((seen) => this.see(seen));
     const theme = new MutationObserver(() => this.update(null));
@@ -343,8 +345,8 @@ class Field {
       [window, "resize", () => this.see()], // zoom: CSS size changes, device pixels may not
       [root, "pointermove", (event) => this.aim(event as PointerEvent)],
       [root, "pointerleave", () => this.aim(null)],
-      [this.env.canvas, "webglcontextlost", (event) => this.rebuild(event)],
-      [this.env.canvas, "webglcontextrestored", (event) => this.rebuild(event)],
+      [this.env.gl.canvas, "webglcontextlost", (event) => this.rebuild(event)],
+      [this.env.gl.canvas, "webglcontextrestored", (event) => this.rebuild(event)],
     ];
     for (const [target, type, run] of on) {
       target.addEventListener(type, run);
@@ -354,20 +356,20 @@ class Field {
   }
 
   private see(seen?: IntersectionObserverEntry[]) {
-    this.box = this.env.canvas.getBoundingClientRect();
+    this.pixels = pixelsFor(this.env.canvas.getBoundingClientRect());
     this.onScreen = seen?.at(-1)?.isIntersecting ?? this.onScreen;
     this.wake();
   }
 
   /** Notes the pointer over the element, or gone; the next frame turns it into field units. */
   private aim(event: PointerEvent | null) {
-    const { cx, cy } = this.pointer;
-    this.pointer = {
-      ...this.pointer,
-      cx: event?.clientX ?? cx,
-      cy: event?.clientY ?? cy,
-      over: event !== null,
-    };
+    this.pointer.over = event !== null;
+    if (event) {
+      const box = this.env.canvas.getBoundingClientRect();
+      const side = Math.max(1, Math.min(box.width, box.height));
+      this.pointer.aimX = (event.clientX - box.left - box.width / 2) / side;
+      this.pointer.aimY = (box.top + box.height / 2 - event.clientY) / side;
+    }
   }
 
   /** A lost context draws nothing until it is restored; then the scene is built again. */
@@ -404,10 +406,7 @@ class Field {
     const pull = pointer.pull + (goal - pointer.pull) * ease;
     // The field glides to the pointer (centred, in the element's shorter side, y up) instead of
     // jumping with each event; while the pull is nearly off it starts right under the pointer.
-    const { height: high, left, top, width: wide } = canvas.getBoundingClientRect();
-    const side = Math.max(1, Math.min(wide, high));
-    const aimX = (pointer.cx - (left + wide / 2)) / side;
-    const aimY = (top + high / 2 - pointer.cy) / side;
+    const { aimX, aimY } = pointer;
     const follow = pull < 0.02 ? 1 : 1 - Math.exp(-step * LIMITS.follow);
     const x = pointer.x + (aimX - pointer.x) * follow;
     const y = pointer.y + (aimY - pointer.y) * follow;
@@ -416,19 +415,25 @@ class Field {
     // The picture eases in from itself, so the canvas takes over from the CSS background unseen;
     // with reduced motion it never leaves the plain picture.
     this.fade = this.motion.matches ? 0 : Math.min(1, this.fade + step / LIMITS.fade);
-    const [width = 1, height = 1] = pixelsFor(this.box);
+    const [width = 1, height = 1] = this.pixels;
     if (canvas.width !== width || canvas.height !== height) {
       Object.assign(canvas, { height, width });
+      if (gl.canvas !== canvas) Object.assign(gl.canvas, { height, width });
     }
     const strength = within(live, "intensity") * (this.textured ? this.fade : 1);
     const looks = [within(live, "scale"), strength];
-    gl.viewport(0, 0, width, height);
-    gl.uniform4fv(scene.at.view ?? null, [width, height, x, y]);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.uniform4fv(scene.at.view ?? null, [gl.drawingBufferWidth, gl.drawingBufferHeight, x, y]);
     gl.uniform4fv(scene.at.field ?? null, [this.time, ...looks, pull]);
     if (scene.count) {
       gl.drawElements(gl.TRIANGLES, scene.count, gl.UNSIGNED_SHORT, 0);
     } else {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    this.env.present?.();
+    if (!this.painted) {
+      this.painted = true;
+      this.env.onPaint();
     }
   }
 }
@@ -448,6 +453,7 @@ export function ShaderArt({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fieldRef = useRef<Field | null>(null);
   const [fallback, setFallback] = useState(false);
+  const [painted, setPainted] = useState(false);
   const textured = Boolean(image);
   const base = colors?.base ?? "var(--background)";
   const accent = colors?.accent ?? "var(--primary)";
@@ -455,8 +461,22 @@ export function ShaderArt({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, depth: false });
-    const env = canvas && gl ? { canvas, gl, lost: setFallback } : null;
+    // Present complete frames instead of compositing a live WebGL surface
+    // underneath the video ad and the scrolling foreground.
+    const bitmap = textured && typeof OffscreenCanvas !== "undefined"
+      ? canvas?.getContext("bitmaprenderer") : null;
+    const buffer = bitmap ? new OffscreenCanvas(canvas!.width, canvas!.height) : null;
+    const options = { alpha: !textured, antialias: false, depth: false };
+    const gl = (buffer ? buffer.getContext("webgl", options) : canvas?.getContext("webgl", options)) as Gl | null;
+    const env = canvas && gl ? {
+      canvas, gl,
+      present: buffer && bitmap ? () => bitmap.transferFromImageBitmap(buffer.transferToImageBitmap()) : undefined,
+      lost: (lost: boolean) => {
+        setFallback(lost);
+        setPainted(false);
+      },
+      onPaint: () => setPainted(true),
+    } : null;
     const scene = gl ? buildScene(gl, textured) : null;
     const field = env && new Field(env, scene, textured);
     fieldRef.current = field;
@@ -484,7 +504,7 @@ export function ShaderArt({
 
   const cssGlow = `radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, ${accent} 30%, transparent), transparent 70%)`;
   const backgroundImage = image
-    ? `url("${encodeURI(image)}")`
+    ? painted && !fallback ? "none" : `url("${encodeURI(image)}")`
     : fallback
       ? cssGlow
       : "none";
@@ -505,8 +525,8 @@ export function ShaderArt({
     >
       <canvas
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-        hidden={fallback}
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+        style={{ visibility: fallback || (textured && !painted) ? "hidden" : "visible" }}
         ref={canvasRef}
         tabIndex={-1}
       />

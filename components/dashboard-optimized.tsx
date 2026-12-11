@@ -32,7 +32,7 @@ export function DashboardCard({
   };
 
   const CardWrapper = href ? 'a' : 'div';
-  const cardProps = href ? {
+  const cardProps: { className: string; href?: string } = href ? {
     href,
     className: `${bgColors[color]} rounded-lg p-8 block transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`
   } : {
@@ -40,7 +40,7 @@ export function DashboardCard({
   };
 
   return (
-    <CardWrapper {...cardProps as any}>
+    <CardWrapper {...cardProps}>
       <article>
         <header className="flex items-start justify-between mb-4">
           <div className="flex-none w-14 h-14 rounded-full bg-cyan-soft text-primary-strong grid place-items-center" aria-hidden="true">
@@ -83,7 +83,7 @@ interface DashboardProps {
 /**
  * Main Dashboard View - Properly structured with semantic HTML landmarks
  */
-export function Dashboard({ userName = "सदस्य", stats }: DashboardProps) {
+export function Dashboard({ stats }: DashboardProps) {
   const headingId = React.useId();
 
   return (

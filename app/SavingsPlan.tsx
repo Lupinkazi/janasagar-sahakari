@@ -1,5 +1,7 @@
 "use client";
 
+import "./savings-plan-switch.css";
+
 import { createContext, useContext, useId, useLayoutEffect, useState, type ReactNode } from "react";
 
 export type SavingsPlanKind = "savings" | "loans";
@@ -41,13 +43,14 @@ export function SavingsPlanSelector() {
   const loansId = `${id}-loans`;
 
   return (
-    <fieldset className="savings-plan-switch">
+    <fieldset className="savings-plan-switch" data-plan={plan}>
       <legend className="visually-hidden">योजनाको प्रकार छान्नुहोस्</legend>
       <label
         className={`savings-plan-switch__option${plan === "savings" ? " is-active" : ""}`}
         htmlFor={savingsId}
       >
         <input
+          className="visually-hidden"
           checked={plan === "savings"}
           id={savingsId}
           name={`${id}-plan`}
@@ -62,6 +65,7 @@ export function SavingsPlanSelector() {
         htmlFor={loansId}
       >
         <input
+          className="visually-hidden"
           checked={plan === "loans"}
           id={loansId}
           name={`${id}-plan`}

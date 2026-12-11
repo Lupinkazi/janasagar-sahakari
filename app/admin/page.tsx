@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Images, Megaphone, MessageSquareQuote } from "lucide-react";
+import { ArrowRight, Images, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
 import { Suspense } from "react";
 import { GALLERY_CATEGORIES } from "@/lib/content/gallery-categories";
 import { requireAdmin } from "@/lib/server/auth";
-import { listGalleryPhotos, listNotices, listTestimonials } from "@/lib/server/content";
+import { listAds, listGalleryPhotos, listNotices, listTestimonials } from "@/lib/server/content";
 import { toNepaliDigits } from "./limits";
 
 // Waits for the session check, so instant-navigation validation doesn't apply.
@@ -14,7 +14,13 @@ export const metadata: Metadata = { title: "ड्यासबोर्ड" };
 
 async function Overview() {
   await requireAdmin();
-  const [notices, photos, testimonials] = await Promise.all([listNotices(), listGalleryPhotos(), listTestimonials()]);
+  const [notices, photos, testimonials, ads] = await Promise.all([
+    listNotices(),
+    listGalleryPhotos(),
+    listTestimonials(),
+    listAds(),
+  ]);
+  const activeAds = ads.filter((ad) => ad.active).length;
   return (
     <>
       {/* Skip link for keyboard accessibility */}
@@ -97,6 +103,30 @@ async function Overview() {
             व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon admin-stat__icon--orange" aria-hidden="true">
+              <RectangleHorizontal size={22} />
+            </span>
+          </header>
+          <h2 id="stat-ads">विज्ञापन</h2>
+          <p className="admin-stat__value">
+            <span className="sr-only">विज्ञापन: </span>
+            {toNepaliDigits(activeAds)}
+          </p>
+          <p className="admin-hint">
+            {activeAds
+              ? "गृहपृष्ठको हिरो सेक्सनमा सक्रिय विज्ञापन देखिन्छ।"
+              : "अहिले कुनै सक्रिय विज्ञापन छैन।"}
+          </p>
+          <Link 
+            className="btn btn--tint" 
+            href="/admin/ads"
+            aria-label="व्यवस्थापन गर्नुहोस् - विज्ञापन व्यवस्थापन पृष्ठमा जानुहोस्"
+          >
+            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </article>
       </div>
     </>
   );
@@ -107,6 +137,7 @@ export default function AdminHome() {
     <Suspense 
       fallback={
         <div className="admin-stats">
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
           <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
           <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
           <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />

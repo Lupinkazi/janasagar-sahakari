@@ -29,7 +29,7 @@ export function SiteHeader() {
               alt="जनसागर सहकारीको लोगो"
               width={1600}
               height={1524}
-              sizes="56px"
+              sizes="(max-width: 640px) 40px, 56px"
               priority
             />
             <span className="site-logo__name">

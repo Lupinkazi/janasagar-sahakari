@@ -8,57 +8,67 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Brand & Accent (following DESIGN.md)
-        primary: '#087F8B',           // JanaSagar cyan
+        // Brand & Accent (following design.md — light green/blue system)
+        primary: '#27834F',
         'on-primary': '#FFFFFF',
-        'primary-strong': '#066873',   // darker cyan for hover
-        cyan: '#11A8B5',               // supporting cyan
-        'cyan-soft': '#DDF4F5',        // soft cyan surface
-        'cyan-mist': '#F0FAFA',        // very light cyan
-        secondary: '#E97817',          // JanaSagar orange
-        'secondary-strong': '#A94F08', // accessible orange
-        'on-secondary': '#18343B',
-        'orange-soft': '#FFF0E3',      // soft orange surface
-        
+        'primary-strong': '#216B43',
+        'primary-active': '#195B38',
+        green: '#79C995',
+        'green-soft': '#E1F4E7',
+        'green-mist': '#F1FAF4',
+        secondary: '#3275B3',
+        'secondary-strong': '#245D91',
+        'on-secondary': '#FFFFFF',
+        blue: '#78B8E7',
+        'blue-soft': '#E8F3FC',
+        'blue-mist': '#F3F8FD',
+
         // Surface
-        canvas: '#F8FBFC',
+        canvas: '#F8FBFA',
         surface: '#FFFFFF',
-        'surface-tint': '#F2F8F9',
-        'deep-teal': '#12343B',
-        'deep-teal-raised': '#1B454D',
-        
+        'surface-tint': '#F0F7F6',
+        'footer-surface': '#EAF5F2',
+        'footer-raised': '#DDEEEA',
+        'overlay-dark': '#173C3A',
+        'overlay-raised': '#26524F',
+
         // Text & Borders
-        ink: '#18343B',                // primary text
-        'ink-secondary': '#526D74',    // secondary text
-        'on-dark': '#F2F8F8',
-        fog: '#B8C9CC',
-        slate: '#5A7077',              // 5.2:1 contrast - corrected from design
-        border: '#DCE8EA',
-        'border-strong': '#B9CDD1',
-        focus: '#087F8B',
-        
+        ink: '#20352F',
+        'ink-secondary': '#4D6565',
+        'on-dark': '#F4FBFA',
+        fog: '#C1DEDA',
+        slate: '#526B73',
+        border: '#DCE8E5',
+        'border-strong': '#B3CCC6',
+        'control-border': '#708A86',
+        focus: '#27834F',
+
         // States
-        error: '#B3261E',              // 6.5:1 contrast
+        error: '#B3261E',
         'error-soft': '#FDECEA',
-        success: '#0F6B3A',            // 6.6:1 contrast
+        success: '#216B43',
         'success-soft': '#E6F4EC',
+        info: '#245D91',
+        'info-soft': '#E8F3FC',
+        warning: '#78530E',
+        'warning-soft': '#FFF5DE',
       },
       fontFamily: {
-        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+        sans: ['Noto Sans Devanagari', 'Inter', 'sans-serif'],
       },
       fontSize: {
-        // Following DESIGN.md typography scale
-        'display': ['52px', { lineHeight: '1.3', fontWeight: '500' }],
-        'stat': ['60px', { lineHeight: '1.1', fontWeight: '500' }],
-        'heading-1': ['42px', { lineHeight: '1.3', fontWeight: '500' }],
-        'heading-2': ['28px', { lineHeight: '1.3', fontWeight: '500' }],
-        'lead': ['24px', { lineHeight: '1.5', fontWeight: '400' }],
-        'body-lg': ['18px', { lineHeight: '1.5', fontWeight: '400' }],
-        'body': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
-        'ui': ['16px', { lineHeight: '1.3', fontWeight: '500' }],
-        'ui-sm': ['14px', { lineHeight: '1.3', fontWeight: '500' }],
-        'eyebrow': ['13px', { lineHeight: '1.2', fontWeight: '600', letterSpacing: '0.6px' }],
-        'legal': ['12px', { lineHeight: '1.5', fontWeight: '400' }],
+        // Following design.md typography scale (weights 400/500/600 only)
+        'display': ['52px', { lineHeight: '1.4', fontWeight: '600' }],
+        'stat': ['60px', { lineHeight: '1.35', fontWeight: '600' }],
+        'heading-1': ['42px', { lineHeight: '1.4', fontWeight: '600' }],
+        'heading-2': ['28px', { lineHeight: '1.45', fontWeight: '600' }],
+        'lead': ['24px', { lineHeight: '1.65', fontWeight: '400' }],
+        'body-lg': ['18px', { lineHeight: '1.7', fontWeight: '400' }],
+        'body': ['17px', { lineHeight: '1.7', fontWeight: '400' }],
+        'ui': ['16px', { lineHeight: '1.5', fontWeight: '500' }],
+        'ui-sm': ['14px', { lineHeight: '1.5', fontWeight: '500' }],
+        'eyebrow': ['14px', { lineHeight: '1.5', fontWeight: '600' }],
+        'legal': ['14px', { lineHeight: '1.65', fontWeight: '400' }],
       },
       borderRadius: {
         'none': '0',
@@ -83,7 +93,7 @@ module.exports = {
         'section-lg': '128px',
       },
       minHeight: {
-        // Following DESIGN.md component heights as minimums
+        // Following design.md component heights as minimums
         'button': '44px',
         'button-sm': '32px',
         'button-normal': '40px',
@@ -91,8 +101,8 @@ module.exports = {
         'nav': '72px',
       },
       boxShadow: {
-        'soft': '0 1px 3px 0 rgb(24 52 59 / 0.1), 0 1px 2px -1px rgb(24 52 59 / 0.1)',
-        'lifted': '0 4px 6px -1px rgb(24 52 59 / 0.1), 0 2px 4px -2px rgb(24 52 59 / 0.1)',
+        'soft': '0 1px 3px 0 rgb(32 53 47 / 0.1), 0 1px 2px -1px rgb(32 53 47 / 0.1)',
+        'lifted': '0 4px 6px -1px rgb(32 53 47 / 0.1), 0 2px 4px -2px rgb(32 53 47 / 0.1)',
       },
     },
   },

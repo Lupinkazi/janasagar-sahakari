@@ -1,12 +1,13 @@
 "use client";
 
-import { Images, LayoutDashboard, Megaphone, MessageSquareQuote } from "lucide-react";
+import { Images, LayoutDashboard, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/admin", label: "ड्यासबोर्ड", icon: LayoutDashboard },
   { href: "/admin/notices", label: "सूचना / स्लाइडर", icon: Megaphone },
+  { href: "/admin/ads", label: "विज्ञापन", icon: RectangleHorizontal },
   { href: "/admin/gallery", label: "ग्यालरी", icon: Images },
   { href: "/admin/testimonials", label: "अभिव्यक्ति", icon: MessageSquareQuote },
 ] as const;

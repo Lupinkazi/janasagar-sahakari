@@ -221,6 +221,7 @@ export function SavingsFunnel() {
     <section
       aria-label={plan === "savings" ? "बचत योजना र ब्याजदर" : "कर्जा योजना र ब्याजदर"}
       className="content-section savings-funnel"
+      data-plan={plan}
     >
 
       {/* ══ MOBILE: fixed top panel — title + photo (never scrolls) ═══════ */}
@@ -271,14 +272,14 @@ export function SavingsFunnel() {
             <div className="relative h-[880px] pr-[var(--g)] [container-type:inline-size] [--g:96px] sm:h-[704px] sm:[--g:140px]">
               <FunnelChart
                 className="h-full"
-                color="var(--chart-1)"
+                color="var(--plan-fill)"
                 data={stages}
                 edges="straight"
                 dimInactive={false}
                 gap={GAP}
                 hoveredIndex={hovered}
                 labelAlign="center"
-                labelClassName="block max-w-[52cqi] text-balance text-xs sm:text-sm"
+                labelClassName="block max-w-[52cqi] text-balance text-sm text-[color:var(--ink)] [text-shadow:none]"
                 labelLayout="grouped"
                 labelOrientation="vertical"
                 layers={3}
@@ -335,14 +336,14 @@ export function SavingsFunnel() {
             >
               <FunnelChart
                 className="h-full"
-                color="var(--chart-1)"
+                color="var(--plan-fill)"
                 data={stages}
                 edges="straight"
                 dimInactive={true}
                 gap={GAP}
                 hoveredIndex={hovered}
                 labelAlign="center"
-                labelClassName="block whitespace-nowrap text-[clamp(11px,1.15vw,15px)]"
+                labelClassName="block whitespace-nowrap text-[clamp(1rem,1.35vw,1.25rem)] text-[color:var(--ink)] [text-shadow:none]"
                 labelLayout="grouped"
                 labelOrientation="vertical"
                 layers={3}
@@ -370,21 +371,21 @@ export function SavingsFunnel() {
                     }}
                     transition={{ duration: 0.2 }}
                   >
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--primary-strong)] ring-4 ring-[rgba(8,127,139,0.18)]" />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--plan-accent)] ring-4 ring-[var(--plan-fill)]" />
                     <motion.span
                       animate={{ scaleX: 1 }}
-                      className="h-[2px] min-w-0 flex-1 origin-left bg-gradient-to-r from-[var(--primary-strong)] to-[var(--primary)]"
+                      className="h-[2px] min-w-0 flex-1 origin-left bg-gradient-to-r from-[var(--plan-accent)] to-[var(--plan-fill)]"
                       initial={{ scaleX: 0 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
                     />
                     <motion.span
                       animate={{ opacity: 1, x: 0 }}
-                      className="flex shrink-0 flex-col items-center whitespace-nowrap rounded-2xl bg-[var(--primary-strong)] px-4 py-2 text-center text-white shadow-lg"
+                      className="flex shrink-0 flex-col items-center whitespace-nowrap rounded-2xl bg-[var(--plan-accent)] px-4 py-2 text-center text-white shadow-lg"
                       initial={{ opacity: 0, x: -8 }}
                       transition={{ delay: 0.2, duration: 0.25 }}
                     >
-                      <span className="text-sm font-bold tracking-wide text-white/80">ब्याजदर</span>
-                      <span className="text-2xl font-extrabold leading-tight">{active.displayValue}</span>
+                      <span className="text-sm font-semibold text-white/80">ब्याजदर</span>
+                      <span className="text-2xl font-semibold leading-snug">{active.displayValue}</span>
                     </motion.span>
                   </motion.div>
                 )}

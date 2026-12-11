@@ -16,9 +16,9 @@
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  background: var(--surface, #fff);
-  border: 1px solid var(--border, #dce8ea);
-  color: var(--foreground, #18343b);
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #DCE8E5);
+  color: var(--ink, #20352F);
 }
 
 .kym-toolbar p {
@@ -37,17 +37,17 @@
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 1.1rem;
-  border: 1px solid var(--primary, #087f8b);
+  border: 1px solid var(--primary, #27834F);
   border-radius: 10px;
-  background: var(--primary, #087f8b);
-  color: var(--on-primary, #fff);
+  background: var(--primary, #27834F);
+  color: var(--on-primary, #FFFFFF);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .kym-btn:hover:not(:disabled) {
-  background: var(--primary-strong, #066873);
+  background: var(--primary-strong, #216B43);
 }
 
 .kym-btn:disabled {
@@ -57,15 +57,15 @@
 
 .kym-btn--ghost {
   background: transparent;
-  color: var(--primary, #087f8b);
+  color: var(--primary, #27834F);
 }
 
 .kym-btn--ghost:hover:not(:disabled) {
-  background: var(--cyan-mist, #f0fafa);
+  background: var(--green-mist, #F1FAF4);
 }
 
 .kym-btn:focus-visible {
-  outline: 3px solid var(--focus, #087f8b);
+  outline: 3px solid var(--focus, #27834F);
   outline-offset: 2px;
 }
 
@@ -73,8 +73,8 @@
   margin: 0 0 1rem;
   padding: 0.6rem 1rem;
   border-radius: 10px;
-  background: var(--error-soft, #fdecea);
-  color: var(--error, #b3261e);
+  background: var(--error-soft, #FDECEA);
+  color: var(--error, #B3261E);
 }
 
 /* ---------- A4 sheet ---------- */
@@ -86,7 +86,7 @@
   background: #fff;
   color: #000;
   border-radius: 4px;
-  box-shadow: 0 6px 24px rgb(18 52 59 / 0.16);
+  box-shadow: 0 6px 24px rgb(32 53 47 / 0.16);
   font-family: var(--font-devanagari), "Mangal", "Noto Sans Devanagari", sans-serif;
 }
 
@@ -248,12 +248,39 @@
   border-bottom: 1px dotted #555;
 }
 
-.kym-line:focus,
-.kym-cell:focus,
-.kym-roundbox:focus {
-  outline: 0;
-  background: var(--cyan-mist, #f0fafa);
-  box-shadow: inset 0 -2px 0 var(--primary, #087f8b);
+@media screen {
+  .kym-sheet {
+    --kym-focus-start: color-mix(in srgb, var(--green) 65%, white);
+    --kym-focus-end: color-mix(in srgb, var(--blue) 65%, white);
+  }
+
+  :is(.kym-line, .kym-cell, .kym-roundbox, .kym-chk input):focus,
+  .kym-photo:focus-within {
+    background-color: var(--kym-focus-end);
+    box-shadow: inset 0 -2px 0 var(--secondary);
+  }
+
+  :is(.kym-line, .kym-cell, .kym-roundbox):focus {
+    outline: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.kym-line, .kym-cell, .kym-roundbox, .kym-chk input):focus,
+  .kym-photo:focus-within {
+    animation: kym-field-focus 1.2s ease-in-out;
+  }
+}
+
+@keyframes kym-field-focus {
+  0%, 18% {
+    background-color: var(--kym-focus-start);
+    box-shadow: inset 0 -2px 0 var(--primary);
+  }
+  to {
+    background-color: var(--kym-focus-end);
+    box-shadow: inset 0 -2px 0 var(--secondary);
+  }
 }
 
 .kym-roundbox {
@@ -299,7 +326,7 @@
 }
 
 .kym-chk input:focus-visible {
-  outline: 3px solid var(--focus, #087f8b);
+  outline: 3px solid var(--secondary);
   outline-offset: 1px;
 }
 
@@ -390,7 +417,7 @@
 }
 
 .kym-group > .kym-row {
-  margin-right: 14.1%;
+  margin-right: calc(20.7% + 0.75em);
 }
 
 .kym-photo {
@@ -424,7 +451,7 @@
 }
 
 .kym-photo:focus-within {
-  outline: 3px solid var(--focus, #087f8b);
+  outline: 3px solid var(--secondary);
 }
 
 /* declaration signature + thumbprints */
@@ -731,7 +758,7 @@
   .kym-sheet {
     margin-bottom: 1rem;
     padding: 1rem;
-    box-shadow: 0 2px 10px rgb(18 52 59 / 0.14);
+    box-shadow: 0 2px 10px rgb(32 53 47 / 0.14);
   }
 }
 
@@ -742,7 +769,7 @@
 }
 
 .kym-tablewrap:focus-visible {
-  outline: 3px solid var(--focus, #087f8b);
+  outline: 3px solid var(--focus, #27834F);
   outline-offset: 2px;
 }
 

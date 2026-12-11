@@ -1,0 +1,16 @@
+@media (min-width: 64rem) {
+  .home-section .payment-card {
+    display: grid;
+    max-inline-size: 1600px;
+    min-block-size: 450px;
+    align-content: center;
+  }
+  .payment-card .payment-card__layout {
+    grid-template-columns: minmax(0, 550px) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .payment-card .payment-card__figure {
+    inline-size: min(100%, 390px);
+    justify-self: center;
+  }
+}

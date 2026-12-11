@@ -42,7 +42,7 @@ const EASE_INOUT = "cubic-bezier(0.65,0,0.35,1)";
 
 /* Devanagari needs a taller line box than Latin so matras are not clipped. */
 const QUOTE_CLASSES =
-  "m-0 text-lg font-semibold leading-[1.65] text-[var(--foreground)] sm:text-[21px]";
+  "m-0 type-lead text-[var(--foreground)]";
 const AUTHOR_CLASSES =
   "m-0 text-sm font-medium leading-[1.5] text-[var(--ink-secondary)]";
 
@@ -102,13 +102,13 @@ function Featured({ src, alt }: { src: string; alt?: string }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2] bg-white mix-blend-saturation"
       />
-      {/* diagonal sheen in the site's teal/cyan */}
+      {/* diagonal sheen in the site's green/blue */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[3] blur-[6px] mix-blend-overlay"
         style={{
           background:
-            "linear-gradient(220.99deg, rgba(8,127,139,0) 32%, rgb(8,127,139) 41%, rgb(17,168,181) 47%, rgba(221,244,245,0.6) 54%, rgba(221,244,245,0) 65%)",
+            "linear-gradient(220.99deg, rgba(39,131,79,0) 32%, rgb(39,131,79) 41%, rgb(120,184,231) 47%, rgba(232,243,252,0.6) 54%, rgba(232,243,252,0) 65%)",
         }}
       />
     </div>

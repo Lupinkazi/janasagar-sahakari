@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import { requireAdminAction } from "@/lib/server/auth";
 import { isGallerySlug } from "@/lib/content/gallery-categories";
 import { getEnv } from "@/lib/server/env";
-import { deleteMedia, MediaError, putImage } from "@/lib/server/media";
-import { NOTICE_LIMITS as L, TESTIMONIAL_LIMITS as TL } from "./limits";
+import { deleteMedia, MediaError, putImage, putMedia } from "@/lib/server/media";
+import { AD_LIMITS as AL, NOTICE_LIMITS as L, TESTIMONIAL_LIMITS as TL } from "./limits";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -13,6 +13,8 @@ const MSG = {
   invalid: "कृपया सबै अनिवार्य क्षेत्र सही रूपमा भर्नुहोस्।",
   image: "फोटो अपलोड गर्न सकिएन। JPG, PNG वा WebP फोटो (८ MB भन्दा सानो) छान्नुहोस्।",
   imageRequired: "कृपया फोटो छान्नुहोस्।",
+  media: "विज्ञापन अपलोड गर्न सकिएन। JPG, PNG, WebP, GIF, AVIF, MP4 वा WebM फाइल (२० MB भन्दा सानो) छान्नुहोस्।",
+  mediaRequired: "कृपया विज्ञापनको फोटो वा भिडियो छान्नुहोस्।",
   notFound: "यो सामग्री फेला परेन। पृष्ठ रिफ्रेस गर्नुहोस्।",
   failed: "परिवर्तन सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
 };
@@ -22,6 +24,12 @@ const line = (v: FormDataEntryValue | null, max: number) => {
   if (typeof v !== "string") return null;
   const s = v.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
   return s.length > 0 && s.length <= max ? s : null;
+};
+
+/** Trimmed single-line text that may be left empty; null when it is too long. */
+const optionalLine = (v: FormDataEntryValue | null, max: number) => {
+  if (typeof v !== "string") return "";
+  return v.trim() === "" ? "" : line(v, max);
 };
 
 /** Trimmed multi-line text (newlines kept) with other control characters removed. */
@@ -38,8 +46,20 @@ const positiveInt = (v: FormDataEntryValue | number | null, max = Number.MAX_SAF
 
 const hasFile = (v: FormDataEntryValue | null) => v instanceof File && v.size > 0;
 
-function failure(err: unknown): ActionResult {
-  if (err instanceof MediaError) return { ok: false, error: MSG.image };
+/** Accepts an internal path or an http(s) URL; anything else (javascript:, data:, …) is rejected. */
+const safeHref = (value: string) => {
+  if (!value) return "";
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+function failure(err: unknown, mediaMessage = MSG.image): ActionResult {
+  if (err instanceof MediaError) return { ok: false, error: mediaMessage };
   console.error("Admin action failed", err instanceof Error ? err.message : "unknown");
   return { ok: false, error: MSG.failed };
 }
@@ -236,6 +256,117 @@ export async function deleteGalleryPhoto(id: number): Promise<ActionResult> {
     await deleteMedia([row.thumb, row.card_src_set, row.full]);
     refresh();
     return { ok: true, message: "फोटो हटाइयो।" };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ads (home-page hero banner)
+// ---------------------------------------------------------------------------
+
+export async function saveAd(form: FormData): Promise<ActionResult> {
+  await requireAdminAction();
+
+  const idRaw = form.get("id");
+  const id = idRaw ? positiveInt(idRaw) : null;
+  const title = line(form.get("title"), AL.titleMax);
+  const alt = optionalLine(form.get("alt"), AL.altMax);
+  const hrefRaw = form.get("href");
+  const href = typeof hrefRaw === "string" ? hrefRaw.trim() : "";
+  const active = form.get("active") === "1";
+  if ((idRaw && !id) || !title || alt === null || href.length > AL.hrefMax) {
+    return { ok: false, error: MSG.invalid };
+  }
+  const link = safeHref(href);
+  if (link === null) return { ok: false, error: MSG.invalid };
+
+  const mediaFile = form.get("media");
+  if (!id && !hasFile(mediaFile)) return { ok: false, error: MSG.mediaRequired };
+
+  try {
+    const { DB } = await getEnv();
+    const existing = id
+      ? await DB.prepare("SELECT media, media_type FROM ads WHERE id = ?1")
+          .bind(id)
+          .first<{ media: string; media_type: string }>()
+      : null;
+    if (id && !existing) return { ok: false, error: MSG.notFound };
+
+    const uploaded = hasFile(mediaFile) ? await putMedia(mediaFile, "ads") : null;
+    const media = uploaded?.url ?? existing!.media;
+    const mediaType = uploaded?.kind ?? existing!.media_type;
+
+    if (id) {
+      await DB.prepare(
+        `UPDATE ads SET title = ?1, media = ?2, media_type = ?3, alt = ?4, href = ?5, active = ?6,
+         updated_at = unixepoch() WHERE id = ?7`,
+      )
+        .bind(title, media, mediaType, alt, link, active ? 1 : 0, id)
+        .run();
+      if (active) {
+        await DB.prepare("UPDATE ads SET active = 0 WHERE active = 1 AND id <> ?1").bind(id).run();
+      }
+      if (uploaded && media !== existing!.media) await deleteMedia([existing!.media]);
+    } else {
+      const inserted = await DB.prepare(
+        `INSERT INTO ads (title, media, media_type, alt, href, active, position)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, (SELECT COALESCE(MAX(position), -1) + 1 FROM ads))
+         RETURNING id`,
+      )
+        .bind(title, media, mediaType, alt, link, active ? 1 : 0)
+        .first<{ id: number }>();
+      if (active && inserted) {
+        await DB.prepare("UPDATE ads SET active = 0 WHERE active = 1 AND id <> ?1").bind(inserted.id).run();
+      }
+    }
+    refresh();
+    return { ok: true, message: id ? "विज्ञापन अद्यावधिक गरियो।" : "नयाँ विज्ञापन थपियो।" };
+  } catch (err) {
+    return failure(err, MSG.media);
+  }
+}
+
+/** Activates one ad at a time; activating a second one switches the first off. */
+export async function setAdActive(id: number, active: boolean): Promise<ActionResult> {
+  await requireAdminAction();
+  const adId = positiveInt(id);
+  if (!adId || typeof active !== "boolean") return { ok: false, error: MSG.invalid };
+  try {
+    const { DB } = await getEnv();
+    const row = await DB.prepare("SELECT id FROM ads WHERE id = ?1").bind(adId).first<{ id: number }>();
+    if (!row) return { ok: false, error: MSG.notFound };
+
+    const statements = active
+      ? [
+          DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE active = 1"),
+          DB.prepare("UPDATE ads SET active = 1, updated_at = unixepoch() WHERE id = ?1").bind(adId),
+        ]
+      : [DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE id = ?1").bind(adId)];
+    await DB.batch(statements);
+    refresh();
+    return {
+      ok: true,
+      message: active ? "विज्ञापन सक्रिय गरियो। अब गृहपृष्ठमा देखिन्छ।" : "विज्ञापन निष्क्रिय गरियो।",
+    };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+export async function deleteAd(id: number): Promise<ActionResult> {
+  await requireAdminAction();
+  const adId = positiveInt(id);
+  if (!adId) return { ok: false, error: MSG.invalid };
+  try {
+    const { DB } = await getEnv();
+    const row = await DB.prepare("DELETE FROM ads WHERE id = ?1 RETURNING media")
+      .bind(adId)
+      .first<{ media: string }>();
+    if (!row) return { ok: false, error: MSG.notFound };
+    await deleteMedia([row.media]);
+    refresh();
+    return { ok: true, message: "विज्ञापन हटाइयो।" };
   } catch (err) {
     return failure(err);
   }

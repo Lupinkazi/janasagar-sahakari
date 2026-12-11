@@ -101,6 +101,50 @@ export async function listGalleryCategories(): Promise<GalleryCategory[]> {
   }));
 }
 
+export type AdMediaType = "image" | "video";
+
+export type Ad = {
+  id: number;
+  title: string;
+  media: string;
+  mediaType: AdMediaType;
+  alt: string;
+  href: string;
+  active: boolean;
+  position: number;
+};
+
+type AdRow = Omit<Ad, "active" | "mediaType"> & { active: number; media_type: AdMediaType };
+
+const toAd = (row: AdRow): Ad => ({
+  id: row.id,
+  title: row.title,
+  media: row.media,
+  mediaType: row.media_type,
+  alt: row.alt,
+  href: row.href,
+  active: row.active === 1,
+  position: row.position,
+});
+
+/** Admin list: active first, then by manual order. */
+export async function listAds(): Promise<Ad[]> {
+  const { DB } = await getEnv();
+  const { results } = await DB.prepare(
+    "SELECT id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id",
+  ).all<AdRow>();
+  return results.map(toAd);
+}
+
+/** The one ad shown on the home page, or null when every ad is inactive. */
+export async function getActiveAd(): Promise<Ad | null> {
+  const { DB } = await getEnv();
+  const row = await DB.prepare(
+    "SELECT id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 ORDER BY position, id LIMIT 1",
+  ).first<AdRow>();
+  return row ? toAd(row) : null;
+}
+
 export type Testimonial = {
   id: number;
   name: string;

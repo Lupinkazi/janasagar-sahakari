@@ -270,7 +270,7 @@ export function ContactForm() {
           <input name="startedAt" ref={startedAtRef} type="hidden" />
           <button
             aria-disabled={pending}
-            className="btn btn--primary contact-form__submit"
+            className="btn btn--primary contact-form__submit btn--slow-transition"
             disabled={pending}
             type="submit"
           >

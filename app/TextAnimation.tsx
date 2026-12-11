@@ -116,7 +116,7 @@ export interface TextAnimationProps {
   animateOnScroll?: boolean;
   /** Seconds before the reveal starts. Default 0. */
   delay?: number;
-  /** Background color of the wiping block. Default "#aaff00". */
+  /** Background color of the wiping block. Default "#79C995". */
   blockColor?: string;
   /** Delay between subsequent lines in seconds. Default 0.1. */
   stagger?: number;
@@ -139,7 +139,7 @@ export const TextAnimation: React.FC<TextAnimationProps> = ({
   children,
   animateOnScroll = false,
   delay = 0,
-  blockColor = "#aaff00",
+  blockColor = "#79C995",
   stagger = 0.1,
   duration = 0.85,
   size = "display",

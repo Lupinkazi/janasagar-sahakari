@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     serverActions: {
-      // Admin photo uploads (already resized in the browser) go through Server Actions.
-      bodySizeLimit: "12mb",
+      // Admin media uploads (photos resized in the browser, ad videos as-is) go through Server Actions.
+      bodySizeLimit: "24mb",
     },
     // Optimize CSS delivery
     optimizeCss: true,

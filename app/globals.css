@@ -5286,3 +5286,53 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
     mask-image: linear-gradient(to right, transparent 32%, #000 62%);
   }
 }
+
+/* Keep the open compact menu aligned with both edges of the header row. */
+@media (width < 75em) {
+  .site-header {
+    --header-gutter: 24px;
+    --fs-brand-title: clamp(1.375rem, 1rem + 1.4vw, 1.75rem);
+    --fs-brand-subtitle: 1rem;
+  }
+
+  .site-header__inner {
+    width: calc(100% - 2 * var(--header-gutter));
+    anchor-name: --compact-header;
+  }
+
+  .site-logo img {
+    width: clamp(54px, 9vw, 80px);
+    flex-shrink: 0;
+  }
+
+  .mobile-navigation__toggle {
+    min-width: 50px;
+    min-height: 48px;
+  }
+
+  .mobile-navigation__toggle svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mobile-navigation__menu {
+    inset-inline: var(--header-gutter);
+    inline-size: auto;
+    position-anchor: --compact-header;
+    inset-block-start: anchor(bottom);
+  }
+
+  .mobile-navigation .navigation-link {
+    font-size: 1.125rem;
+  }
+
+  .mobile-navigation .navigation-sublink {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    --header-gutter: 16px;
+  }
+}

@@ -32,6 +32,9 @@ export default function LoginPage() {
             <Image alt="" className="login-card__logo" height={64} src="/janasagar_logo.webp" width={64} />
             <span>{orgName}</span>
           </div>
+          <Link className="login-page__back" href="/">
+            ← वेबसाइटमा फर्कनुहोस्
+          </Link>
           <h1 id="login-heading">प्रशासक लगइन</h1>
           <p className="login-card__lead">सामग्री व्यवस्थापन गर्न आफ्नो इमेल र पासवर्ड प्रयोग गर्नुहोस्।</p>
         </header>
@@ -41,9 +44,6 @@ export default function LoginPage() {
           अधिकृत व्यक्तिका लागि मात्र। धेरै पटक गलत प्रयास भएमा लगइन केही समय रोकिन्छ।
         </p>
       </section>
-      <Link className="login-page__back" href="/">
-        ← वेबसाइटमा फर्कनुहोस्
-      </Link>
     </main>
   );
 }

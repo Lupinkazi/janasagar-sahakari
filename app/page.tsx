@@ -10,7 +10,6 @@ import { getPage, slogan } from "./site-data";
 import { Carousel } from "./Carousel";
 import { HeroPrinciples } from "./HeroPrinciples";
 import { ParallaxBackground } from "./ParallaxBackground";
-import { CalendarButton } from "@/components/CalendarButton";
 
 // Short descriptions only restate what each page covers; no rates, figures or claims.
 const highlights = [
@@ -46,9 +45,9 @@ async function HomeCarousel() {
 }
 
 // Stream the active ad into the hero foreground.
-async function HomeAd() {
+async function HomeAd({ slot }: { slot: 1 | 2 }) {
   await connection();
-  const ad = await getActiveAd();
+  const ad = await getActiveAd(slot);
   if (!ad) return null;
 
   const label = ad.alt || ad.title;
@@ -106,24 +105,31 @@ export default function Home() {
           <ShaderArt className="hero__background" image="/hero bg.webp" intensity={0.8} scale={1} speed={1} />
           <div className="hero__inner">
             <div className="hero__copy">
-              <Suspense fallback={null}>
-                <HomeAd />
-              </Suspense>
-              <h1 id="hero-heading">{slogan}</h1>
-              <p className="hero__lead">
-                बचत भविष्य हो भने आम्दानी वर्तमान हो। वर्तमानको उचित कार्यले
-                भविष्य उज्ज्वल बनाउँछ।
-              </p>
-              <div className="hero__actions">
-                <Link className="btn btn--primary" href="/contact">
-                  सम्पर्क गर्नुहोस्
-                </Link>
-                <Link className="btn btn--outline btn--slow-transition" href="/savings">
-                  बचत योजना हेर्नुहोस्
-                </Link>
+              <div className="hero__headline">
+                <h1 id="hero-heading">
+                  {slogan.split(", ").map((line, index) => (
+                    <span key={line}>{index === 0 ? line + ", " : line}</span>
+                  ))}
+                </h1>
+                <div className="hero__actions">
+                  <Link className="btn btn--primary" href="/contact">
+                    सम्पर्क गर्नुहोस्
+                  </Link>
+                  <Link className="btn btn--outline btn--slow-transition" href="/savings">
+                    बचत योजना हेर्नुहोस्
+                  </Link>
+                </div>
+                <Suspense fallback={null}>
+                  <HomeAd slot={1} />
+                </Suspense>
               </div>
             </div>
-            <HeroPrinciples />
+            <div className="hero__secondary">
+              <Suspense fallback={null}>
+                <HomeAd slot={2} />
+              </Suspense>
+              <HeroPrinciples />
+            </div>
           </div>
         </div>
       </section>
@@ -202,7 +208,6 @@ export default function Home() {
       </section>
       </div>
 
-      <CalendarButton />
     </main>
   );
 }

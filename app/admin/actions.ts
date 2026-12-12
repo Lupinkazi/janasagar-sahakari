@@ -274,6 +274,8 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
   const alt = optionalLine(form.get("alt"), AL.altMax);
   const hrefRaw = form.get("href");
   const href = typeof hrefRaw === "string" ? hrefRaw.trim() : "";
+  const slot = Number(form.get("slot") ?? 1);
+  if (slot !== 1 && slot !== 2) return { ok: false, error: MSG.invalid };
   const active = form.get("active") === "1";
   if ((idRaw && !id) || !title || alt === null || href.length > AL.hrefMax) {
     return { ok: false, error: MSG.invalid };
@@ -297,29 +299,18 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
     const media = uploaded?.url ?? existing!.media;
     const mediaType = uploaded?.kind ?? existing!.media_type;
 
-    if (id) {
-      await DB.prepare(
-        `UPDATE ads SET title = ?1, media = ?2, media_type = ?3, alt = ?4, href = ?5, active = ?6,
-         updated_at = unixepoch() WHERE id = ?7`,
-      )
-        .bind(title, media, mediaType, alt, link, active ? 1 : 0, id)
-        .run();
-      if (active) {
-        await DB.prepare("UPDATE ads SET active = 0 WHERE active = 1 AND id <> ?1").bind(id).run();
-      }
-      if (uploaded && media !== existing!.media) await deleteMedia([existing!.media]);
-    } else {
-      const inserted = await DB.prepare(
-        `INSERT INTO ads (title, media, media_type, alt, href, active, position)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, (SELECT COALESCE(MAX(position), -1) + 1 FROM ads))
-         RETURNING id`,
-      )
-        .bind(title, media, mediaType, alt, link, active ? 1 : 0)
-        .first<{ id: number }>();
-      if (active && inserted) {
-        await DB.prepare("UPDATE ads SET active = 0 WHERE active = 1 AND id <> ?1").bind(inserted.id).run();
-      }
-    }
+    const write = id
+      ? DB.prepare(`UPDATE ads SET title = ?, media = ?, media_type = ?, alt = ?, href = ?,
+          active = ?, slot = ?, updated_at = unixepoch() WHERE id = ?`)
+          .bind(title, media, mediaType, alt, link, Number(active), slot, id)
+      : DB.prepare(`INSERT INTO ads (title, media, media_type, alt, href, active, slot, position)
+          VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM ads))`)
+          .bind(title, media, mediaType, alt, link, Number(active), slot);
+    const statements = active
+      ? [DB.prepare("UPDATE ads SET active = 0 WHERE active = 1 AND slot = ?").bind(slot), write]
+      : [write];
+    await DB.batch(statements);
+    if (uploaded && existing && media !== existing.media) await deleteMedia([existing.media]);
     refresh();
     return { ok: true, message: id ? "विज्ञापन अद्यावधिक गरियो।" : "नयाँ विज्ञापन थपियो।" };
   } catch (err) {
@@ -327,7 +318,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
   }
 }
 
-/** Activates one ad at a time; activating a second one switches the first off. */
+/** Each placement can run one ad independently. */
 export async function setAdActive(id: number, active: boolean): Promise<ActionResult> {
   await requireAdminAction();
   const adId = positiveInt(id);
@@ -339,7 +330,7 @@ export async function setAdActive(id: number, active: boolean): Promise<ActionRe
 
     const statements = active
       ? [
-          DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE active = 1"),
+          DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE active = 1 AND slot = (SELECT slot FROM ads WHERE id = ?)").bind(adId),
           DB.prepare("UPDATE ads SET active = 1, updated_at = unixepoch() WHERE id = ?1").bind(adId),
         ]
       : [DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE id = ?1").bind(adId)];

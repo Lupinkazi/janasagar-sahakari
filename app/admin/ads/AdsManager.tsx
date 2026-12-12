@@ -78,11 +78,13 @@ function AdMediaPicker({
 
 function AdForm({
   ad,
+  defaultSlot,
   anyActive,
   onDone,
   onCancel,
 }: {
   ad: Ad | null;
+  defaultSlot: Ad['slot'];
   anyActive: boolean;
   onDone: (message: string) => void;
   onCancel: () => void;
@@ -132,6 +134,13 @@ function AdForm({
         />
         <p className="admin-hint">प्यानलमा चिन्नका लागि मात्र; वेबसाइटमा देखिँदैन।</p>
       </div>
+      <div className="admin-field">
+        <label htmlFor="ad-slot">विज्ञापन स्थान</label>
+        <select id="ad-slot" name="slot" defaultValue={ad?.slot ?? defaultSlot}>
+          <option value="1">१ · मुख्य शीर्षकमुनि</option>
+          <option value="2">२ · सहकारीका सिद्धान्तहरू माथि</option>
+        </select>
+      </div>
       <AdMediaPicker
         currentKind={ad?.mediaType}
         currentSrc={ad?.media}
@@ -176,7 +185,7 @@ function AdForm({
           <input checked={active} name="active" onChange={(e) => setActive(e.currentTarget.checked)} type="checkbox" value="1" />
           <span>गृहपृष्ठमा सक्रिय राख्नुहोस्</span>
         </label>
-        <p className="admin-hint">एक पटकमा एउटा विज्ञापन मात्र सक्रिय हुन्छ; नयाँ सक्रिय गर्दा अघिल्लो निष्क्रिय हुन्छ।</p>
+        <p className="admin-hint">नयाँ विज्ञापन सक्रिय गर्दा त्यही स्थानको अघिल्लो विज्ञापन मात्र निष्क्रिय हुन्छ।</p>
       </div>
       <p className="admin-alert admin-alert--error" hidden={!error} role="alert">
         {error}
@@ -198,7 +207,8 @@ export function AdsManager({ ads }: { ads: Ad[] }) {
   const [deleting, setDeleting] = useState<Ad | null>(null);
   const [status, setStatus] = useStatus();
   const [pending, startTransition] = useTransition();
-  const anyActive = ads.some((a) => a.active);
+  const defaultSlot = ads.some((ad) => ad.slot === 1 && ad.active) ? 2 : 1;
+  const anyActive = ads.some((ad) => ad.slot === defaultSlot && ad.active);
 
   const run = (action: () => Promise<{ ok: boolean; message?: string; error?: string }>, after?: () => void) =>
     startTransition(async () => {
@@ -219,7 +229,7 @@ export function AdsManager({ ads }: { ads: Ad[] }) {
           <p className="eyebrow">सामग्री</p>
           <h1>विज्ञापन</h1>
           <p>
-            गृहपृष्ठको हिरो सेक्सनमा नेभिगेसनपछि र मुख्य शीर्षकअघि देखिने विज्ञापन। चित्र वा भिडियो राख्न सकिन्छ; एक पटकमा एउटा मात्र सक्रिय हुन्छ।
+            गृहपृष्ठका दुई स्थानमा छुट्टाछुट्टै चित्र वा भिडियो राख्न सकिन्छ।
           </p>
         </div>
         <div className="admin-page-header__actions">
@@ -255,6 +265,7 @@ export function AdsManager({ ads }: { ads: Ad[] }) {
                 <h2>{ad.title}</h2>
                 <p>{ad.alt || ad.href || "थप विवरण छैन"}</p>
                 <div className="ad-row__meta">
+                  <span className="admin-badge">{ad.slot === 2 ? "२ · सिद्धान्तहरू माथि" : "१ · शीर्षकमुनि"}</span>
                   <span className={`ad-status ${ad.active ? "ad-status--on" : "ad-status--off"}`}>
                     {ad.active ? <CircleCheck aria-hidden size={15} /> : <CircleDashed aria-hidden size={15} />}
                     {ad.active ? "सक्रिय" : "निष्क्रिय"}
@@ -294,6 +305,7 @@ export function AdsManager({ ads }: { ads: Ad[] }) {
       >
         <AdForm
           ad={editing === "new" ? null : editing}
+          defaultSlot={defaultSlot}
           anyActive={anyActive}
           onCancel={() => setEditing(null)}
           onDone={(message) => {

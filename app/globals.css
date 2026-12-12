@@ -748,7 +748,9 @@ summary:focus-visible {
   .mobile-navigation {
     position: relative;
     display: block;
-    margin-left: auto;
+  }
+  .site-header__inner > .calendar-fab {
+    margin-inline-start: auto;
   }
 
   .mobile-navigation__toggle {
@@ -2314,14 +2316,6 @@ li {
   line-height: 1.4;
   text-wrap: balance;
 }
-.hero__lead {
-  max-inline-size: 44rem;
-  margin: 0;
-  color: var(--ink-secondary);
-  /* A touch larger than the shared body-large size, only in the hero. */
-  font-size: calc(var(--fs-body-lg) + 0.125rem);
-  line-height: 1.7;
-}
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2822,7 +2816,7 @@ html {
   }
   .desktop-navigation .navigation-link {
     min-height: 56px;
-    padding: 0 16px;
+    padding: 0 clamp(8px, calc(5vw - 52px), 16px);
     font-size: clamp(1.125rem, 0.35vw + 0.95rem, 1.3125rem);
     font-weight: 600;
   }
@@ -2895,7 +2889,6 @@ html {
   position: relative;
   display: block;
   inline-size: 100%;
-  aspect-ratio: 784 / 205;
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--border-strong) 45%, transparent);
   border-radius: var(--radius-lg);
@@ -2913,13 +2906,11 @@ a.hero-ad__frame:hover {
   outline-offset: 3px;
 }
 .hero-ad__media {
-  position: absolute;
-  inset: 0;
   display: block;
   inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: center;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
 }
 @media (max-width: 640px) {
   .hero__field {
@@ -4740,12 +4731,9 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   }
 }
 
-/* Calendar FAB (Floating Action Button) */
+/* Calendar button at the end of the header navigation. */
 .calendar-fab {
-  position: fixed;
-  right: clamp(12px, 3vw, 20px);
-  bottom: clamp(12px, 3vw, 20px);
-  z-index: 999;
+  flex-shrink: 0;
   display: flex;
   width: clamp(40px, 10vw, 48px);
   height: clamp(40px, 10vw, 48px);
@@ -5365,4 +5353,12 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   .site-header {
     --header-gutter: 16px;
   }
+  .site-header__inner { gap: 8px; }
+  .site-logo { flex: 0 1 auto; min-inline-size: 0; }
+  .site-logo img { width: clamp(40px, 10vw, 54px); }
+  .mobile-navigation__toggle { min-width: 44px; min-height: 44px; }
+}
+@media (min-width: 160rem) {
+  .site-header__inner { width: min(90%, 144rem); }
+  .desktop-navigation .navigation-link { font-size: clamp(1.375rem, 0.8vw, 1.875rem); }
 }

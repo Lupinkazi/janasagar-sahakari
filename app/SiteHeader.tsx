@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CalendarButton } from "@/components/CalendarButton";
 import { DropdownNavigation, type DropdownNavItem } from "./DropdownNavigation";
 import { MobileMenu } from "./MobileMenu";
 import { ScrollHideHeader } from "./ScrollHideHeader";
@@ -40,6 +41,7 @@ export function SiteHeader() {
           <nav className="desktop-navigation" aria-label="मुख्य नेभिगेसन">
             <DropdownNavigation items={navigationItems} />
           </nav>
+          <CalendarButton />
           <MobileMenu pages={navPages} />
         </div>
       </header>

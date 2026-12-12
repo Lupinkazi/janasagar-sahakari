@@ -104,6 +104,7 @@ export async function listGalleryCategories(): Promise<GalleryCategory[]> {
 export type AdMediaType = "image" | "video";
 
 export type Ad = {
+  slot: 1 | 2;
   id: number;
   title: string;
   media: string;
@@ -117,6 +118,7 @@ export type Ad = {
 type AdRow = Omit<Ad, "active" | "mediaType"> & { active: number; media_type: AdMediaType };
 
 const toAd = (row: AdRow): Ad => ({
+  slot: row.slot,
   id: row.id,
   title: row.title,
   media: row.media,
@@ -131,17 +133,17 @@ const toAd = (row: AdRow): Ad => ({
 export async function listAds(): Promise<Ad[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id",
+    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id",
   ).all<AdRow>();
   return results.map(toAd);
 }
 
-/** The one ad shown on the home page, or null when every ad is inactive. */
-export async function getActiveAd(): Promise<Ad | null> {
+/** The active ad for one homepage placement. */
+export async function getActiveAd(slot: 1 | 2): Promise<Ad | null> {
   const { DB } = await getEnv();
   const row = await DB.prepare(
-    "SELECT id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 ORDER BY position, id LIMIT 1",
-  ).first<AdRow>();
+    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 AND slot = ?1 LIMIT 1",
+  ).bind(slot).first<AdRow>();
   return row ? toAd(row) : null;
 }
 

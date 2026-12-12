@@ -461,6 +461,13 @@ export function ShaderArt({
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    // iOS 16 and earlier can mispaint scrolling content above a live WebGL
+    // surface. Keep the existing hero image without starting the renderer.
+    const iosPhoneVersion = /iPhone OS (\d+)/.exec(navigator.userAgent);
+    if (textured && iosPhoneVersion && Number(iosPhoneVersion[1]) <= 16) {
+      setFallback(true);
+      return;
+    }
     // Present complete frames instead of compositing a live WebGL surface
     // underneath the video ad and the scrolling foreground.
     const bitmap = textured && typeof OffscreenCanvas !== "undefined"

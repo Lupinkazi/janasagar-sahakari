@@ -1354,6 +1354,16 @@ summary:focus-visible {
   padding-block: 1.5rem;
 }
 
+.kym-invite--form {
+  background: url("/about_us_bg.webp") center bottom / cover no-repeat;
+}
+
+@media (width >= 40em) {
+  .kym-invite--form .kym-invite__link {
+    font-size: calc(var(--fs-ui) + .125rem);
+  }
+}
+
 .kym-invite__list {
   display: grid;
   gap: 1.25rem;
@@ -1397,6 +1407,20 @@ summary:focus-visible {
     margin-inline: auto;
     padding: .5rem .75rem;
     border-radius: .75rem;
+  }
+
+  .kym-invite--form {
+    --fs-card-title: calc(var(--fs-ui) + .375rem);
+    --fs-ui: 1.1875rem;
+    width: 100%;
+    max-width: none;
+    padding: 0 clamp(16px, 4vw, 24px);
+    border-radius: 0;
+  }
+
+  .kym-invite--form .kym-invite__row {
+    justify-content: space-between;
+    padding: .5rem .75rem;
   }
 
   .kym-invite__row {
@@ -1450,7 +1474,7 @@ summary:focus-visible {
   align-items: center;
   gap: 12px;
   color: var(--ink);
-  font-size: var(--fs-brand-title);
+  font-size: calc(var(--fs-brand-title) + .125rem);
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
@@ -1459,7 +1483,7 @@ summary:focus-visible {
 
 .site-footer__logo img {
   flex: none;
-  width: 56px;
+  width: 64px;
   height: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1471,7 +1495,7 @@ summary:focus-visible {
   max-width: 360px;
   margin: 16px 0 0;
   color: var(--ink-secondary);
-  font-size: var(--fs-footer-link);
+  font-size: calc(var(--fs-footer-link) + .125rem);
   line-height: 1.65;
 }
 
@@ -1480,7 +1504,7 @@ summary:focus-visible {
   margin: 0 0 20px;
   padding-bottom: 12px;
   color: var(--ink);
-  font-size: var(--fs-footer-heading);
+  font-size: calc(var(--fs-footer-heading) + .125rem);
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: normal;
@@ -1505,6 +1529,7 @@ summary:focus-visible {
 }
 
 .site-footer__contact address {
+  font-size: calc(var(--fs-body) + .125rem);
   font-style: normal;
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
@@ -1514,7 +1539,7 @@ summary:focus-visible {
   display: inline-block;
   padding: 4px 0;
   color: var(--secondary-strong);
-  font-size: var(--fs-footer-link);
+  font-size: calc(var(--fs-footer-link) + .125rem);
   line-height: 1.65;
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -1551,7 +1576,7 @@ summary:focus-visible {
 .site-footer__legal p {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: var(--fs-legal);
+  font-size: calc(var(--fs-legal) + .125rem);
   line-height: 1.65;
 }
 
@@ -1574,12 +1599,12 @@ summary:focus-visible {
   }
   
   .site-footer__col h2 {
-    font-size: var(--fs-footer-heading);
+    font-size: calc(var(--fs-footer-heading) + .125rem);
     margin-bottom: 16px;
   }
   
   .site-footer__col a {
-    font-size: var(--fs-footer-link);
+    font-size: calc(var(--fs-footer-link) + .125rem);
   }
 }
 

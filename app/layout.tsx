@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </PublicChrome>
         <div className="flex-1">{children}</div>
         <PublicChrome>
-          <section className="kym-invite" aria-labelledby="kym-invite-title">
+          <section className="kym-invite kym-invite--form" aria-labelledby="kym-invite-title">
             <div className="content-section__inner kym-invite__row">
               <h2 id="kym-invite-title">KYM फाराम</h2>
               <Link className="kym-invite__link" href="/forms/kym">फाराम खोल्नुहोस्</Link>

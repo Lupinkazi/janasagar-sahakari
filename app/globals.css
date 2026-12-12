@@ -785,6 +785,7 @@ summary:focus-visible {
 
 
   .mobile-navigation__menu {
+    display: none;
     position: fixed;
     inset: auto;
     inset-block-start: 4.5rem;
@@ -802,8 +803,12 @@ summary:focus-visible {
     padding: 6px 6px 10px;
     color: var(--foreground);
   }
-  .mobile-navigation__menu:not(:popover-open) {
-    display: none;
+  /* Keep these rules separate: older Safari discards unknown selectors. */
+  .mobile-navigation__menu:popover-open {
+    display: block;
+  }
+  .mobile-navigation__menu[data-fallback-open] {
+    display: block;
   }
 
   .mobile-navigation .navigation-links {

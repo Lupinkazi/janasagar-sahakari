@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { NavPage } from "./site-data";
 
 /**
@@ -13,6 +13,8 @@ export function MobileMenu({ pages }: { pages: readonly NavPage[] }) {
   const id = useId();
   const menuId = `site-menu-${id.replace(/:/g, "")}`;
   const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [fallbackOpen, setFallbackOpen] = useState(false);
   const pathname = usePathname();
 
   // The popover attributes are newly shipped HTML, so React's types omit them.
@@ -22,13 +24,42 @@ export function MobileMenu({ pages }: { pages: readonly NavPage[] }) {
   } as Record<string, string>;
   const menuProps = { popover: "auto" } as Record<string, string>;
 
-  const close = () => menuRef.current?.hidePopover?.();
+  const close = () => {
+    menuRef.current?.hidePopover?.();
+    setFallbackOpen(false);
+  };
+
+  useEffect(() => {
+    if (!fallbackOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) {
+        setFallbackOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setFallbackOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [fallbackOpen]);
 
   return (
     <div className="mobile-navigation">
       <button
         className="mobile-navigation__toggle"
         type="button"
+        ref={buttonRef}
+        aria-expanded={fallbackOpen || undefined}
+        onClick={() => {
+          if (!menuRef.current?.showPopover) setFallbackOpen(open => !open);
+        }}
         aria-controls={menuId}
         aria-label="मेनु खोल्नुहोस्"
         {...triggerProps}
@@ -53,6 +84,7 @@ export function MobileMenu({ pages }: { pages: readonly NavPage[] }) {
         className="mobile-navigation__menu"
         id={menuId}
         ref={menuRef}
+        data-fallback-open={fallbackOpen || undefined}
         {...menuProps}
       >
         <nav aria-label="मुख्य नेभिगेसन">

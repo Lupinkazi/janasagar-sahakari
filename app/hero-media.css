@@ -40,9 +40,10 @@
   /* Keep the previous two-line slogan width independent of its new type size. */
   font-size: var(--fs-display);
   inline-size: min(100%, var(--hero-ad-width));
+  container-type: inline-size;
 }
 .hero__headline:has(.hero-ad) h1 {
-  font-size: clamp(2.25rem, min(4.8vw, 9svh), 4.75rem);
+  font-size: min(10.2cqi, 9svh, 4.75rem);
   line-height: 1.25;
 }
 .hero__copy:has(.hero-ad) .btn {
@@ -123,7 +124,7 @@
     --hero-ad-width: 100%;
   }
   .hero__headline:has(.hero-ad) h1 {
-    font-size: clamp(4.75rem, 3.2vw, 7rem);
+    font-size: min(10.2cqi, 3.2vw, 7rem);
   }
   .hero__secondary .announcement,
   .hero__copy:has(.hero-ad) .btn { font-size: clamp(1.25rem, 0.8vw, 1.875rem); }

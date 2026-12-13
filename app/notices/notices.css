@@ -2,3 +2,33 @@
 .kym-invite__list .kym-invite__link {
   font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
 }
+
+@media (width > 1024px) {
+  .carousel-section--vertical .carousel-container {
+    width: min(100%, var(--container-max));
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    column-gap: clamp(24px, 2vw, 36px);
+  }
+}
+
+.carousel-section--vertical .notice-panel {
+  padding: clamp(16px, 2.4vw, 40px);
+}
+
+.carousel-section--vertical .notice-panel .carousel-card__title {
+  font-size: clamp(1.5rem, 1.1rem + 1.45vw, 2.875rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.carousel-section--vertical .notice-panel .carousel-card__description {
+  line-height: 1.75;
+}
+
+.carousel-section--vertical .carousel-preview__title {
+  padding: 2.5em 1em 0.8em;
+  font-size: clamp(1rem, 0.8rem + 0.65vw, 1.5rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+  background: linear-gradient(to top, rgb(16 43 40 / 95%), rgb(16 43 40 / 74%) 55%, transparent);
+}

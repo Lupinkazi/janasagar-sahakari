@@ -269,7 +269,7 @@ export function SavingsFunnel() {
 
         <div className="savings-stage" ref={chartWrapRef}>
           <div className="relative z-10 p-3 sm:p-5">
-            <div className="relative h-[880px] pr-[var(--g)] [container-type:inline-size] [--g:96px] sm:h-[704px] sm:[--g:140px]">
+            <div className="relative h-[880px] pr-[var(--g)] [container-type:inline-size] [--g:var(--chart-gutter)] sm:h-[704px]">
               <FunnelChart
                 className="h-full"
                 color="var(--plan-fill)"
@@ -307,7 +307,7 @@ export function SavingsFunnel() {
             {plan === "savings" ? "बचत योजना" : "कर्जा योजना"}
           </h2>
         </div>
-        <div className="savings-stage relative mx-auto w-full max-w-[1100px] lg:aspect-video">
+        <div className="savings-stage relative w-full lg:aspect-video">
           {/* Desktop photo — absolute, right-side, masked */}
           <div className="savings-photo">
             <div aria-hidden className="savings-photo__frame">
@@ -330,9 +330,9 @@ export function SavingsFunnel() {
           </div>
 
           {/* Desktop funnel list */}
-          <div className="relative z-10 p-4 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[64%]">
+          <div className="relative z-10 p-4 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[var(--chart-column)]">
             <div
-              className="relative h-full pr-[var(--g)] [container-type:inline-size] [--g:150px]"
+              className="relative h-full pr-[var(--g)] [container-type:inline-size] [--g:var(--chart-gutter)]"
             >
               <FunnelChart
                 className="h-full"

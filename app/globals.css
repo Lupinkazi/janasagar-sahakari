@@ -705,7 +705,6 @@ summary:focus-visible {
 
 .intro {
   margin-top: 0;
-  max-width: 1000px;
   padding-left: clamp(16px, 4vw, 28px);
   border-left: 4px solid var(--primary);
 }
@@ -5142,7 +5141,6 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
    Items scroll up and dissolve behind the photo via mask-image.
 ─────────────────────────────────────────────────────────────────────────── */
 .savings-desktop-header {
-  width: min(100%, 1100px);
   margin: 0 auto 16px;
 }
 

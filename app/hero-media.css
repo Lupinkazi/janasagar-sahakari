@@ -105,6 +105,28 @@
 }
 .hero__secondary .announcement__title { white-space: normal; }
 
+/* Clip the glass to the card and paint its live blur separately from the links. */
+@media (width < 64rem), (pointer: coarse) {
+  .hero__secondary .hero-notices {
+    position: relative;
+    z-index: 0;
+    overflow: clip;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .hero__secondary .hero-notices::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
 @media (width < 64rem) {
   .hero__secondary > .hero-ad { order: 1; }
   .hero__field:has(.hero-ad) .hero__inner {
@@ -128,4 +150,25 @@
   }
   .hero__secondary .announcement,
   .hero__copy:has(.hero-ad) .btn { font-size: clamp(1.25rem, 0.8vw, 1.875rem); }
+}
+
+/* Share the KYM row's content edges without constraining full-bleed backgrounds. */
+.landing {
+  --home-content-width: min(100%, var(--container-max));
+}
+@media (width < 40em) {
+  .landing {
+    --home-content-width: calc(100% - 2 * (clamp(16px, 4vw, 24px) + .75rem));
+  }
+}
+.landing :is(.hero__field, .home-section, .carousel-section) {
+  padding-inline: 0;
+}
+.landing .hero__field .hero__inner,
+.landing .home-section__inner,
+.landing .carousel-container,
+.landing .home-section .payment-card {
+  inline-size: var(--home-content-width);
+  max-inline-size: none;
+  margin-inline: auto;
 }

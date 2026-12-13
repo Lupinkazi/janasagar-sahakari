@@ -5,8 +5,43 @@
 }
 
 .savings-funnel {
+  --chart-column: 100%;
+  --chart-gutter: 96px;
   --plan-fill: var(--green);
   --plan-accent: var(--primary-strong);
+}
+
+@media (width >= 40rem) {
+  .savings-funnel { --chart-gutter: 140px; }
+}
+
+@media (width >= 64rem) {
+  .savings-funnel {
+    --chart-column: 64%;
+    --chart-gutter: 150px;
+  }
+}
+
+.savings-funnel .savings-desktop-header {
+  width: var(--chart-column);
+  margin-inline: 0;
+}
+
+.savings-funnel :is(.savings-desktop-header__title, .savings-top-panel__title) {
+  width: calc(100% - var(--chart-gutter));
+  text-align: center;
+}
+
+.content-section.savings-funnel {
+  width: min(100%, var(--container-max));
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+@media (width < 40em) {
+  .content-section.savings-funnel {
+    width: calc(100% - 2 * (clamp(16px, 4vw, 24px) + .75rem));
+  }
 }
 
 .savings-funnel[data-plan="loans"] {

@@ -172,3 +172,21 @@
   max-inline-size: none;
   margin-inline: auto;
 }
+
+/* Older iPhone WebKit: keep the video in its own paint area and avoid
+   sampling the live video surface through a backdrop filter. */
+@supports (-webkit-touch-callout: none) and (not selector(:popover-open)) {
+  @media (pointer: coarse) and (max-device-width: 480px) {
+    .landing .hero-ad__frame {
+      contain: paint;
+    }
+    .landing .hero__secondary .hero-notices {
+      background: rgba(239, 249, 246, 0.92);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .landing .hero__secondary .hero-notices::before {
+      content: none;
+    }
+  }
+}

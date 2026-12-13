@@ -7,10 +7,7 @@ import { PageShell } from "../PageShell";
 
 export const metadata: Metadata = { title: "सूचना | जनसागर सहकारी" };
 
-// Reads the notices (edited in the admin panel) and the `item` query value at
-// request time. Kept in its own component so only this part waits, while the
-// page shell is prerendered.
-async function SelectedNotice({
+async function renderNotice({
   searchParams,
 }: {
   searchParams: Promise<{ item?: string | string[] }>;
@@ -42,24 +39,15 @@ async function SelectedNotice({
   );
 }
 
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ item?: string | string[] }>;
-}) {
+type NoticesProps = { searchParams: Promise<{ item?: string | string[] }> };
+
+async function NoticesContent({ searchParams }: NoticesProps) {
+  // Resolve the carousel before mounting deep links below it; replacing the
+  // shorter loading skeleton afterwards would move the selected paragraph.
+  const notice = await renderNotice({ searchParams });
   return (
     <PageShell pageId="knowledge" background="/about_us_bg.webp">
-      <Suspense
-        fallback={
-          <section className="carousel-section carousel-section--vertical" aria-hidden="true">
-            <div className="carousel-container">
-              <div className="carousel-card__image content-skeleton" />
-            </div>
-          </section>
-        }
-      >
-        <SelectedNotice searchParams={searchParams} />
-      </Suspense>
+      {notice}
       <section className="kym-invite" aria-label="सहकारी निकायहरू">
         <div className="content-section__inner kym-invite__list">
           <div className="kym-invite__row">
@@ -77,5 +65,23 @@ export default function Page({
         </div>
       </section>
     </PageShell>
+  );
+}
+
+export default function Page(props: NoticesProps) {
+  return (
+    <Suspense
+      fallback={
+        <PageShell pageId="knowledge" background="/about_us_bg.webp" hideSubSections>
+          <section className="carousel-section carousel-section--vertical" aria-hidden="true">
+            <div className="carousel-container">
+              <div className="carousel-card__image content-skeleton" />
+            </div>
+          </section>
+        </PageShell>
+      }
+    >
+      <NoticesContent {...props} />
+    </Suspense>
   );
 }

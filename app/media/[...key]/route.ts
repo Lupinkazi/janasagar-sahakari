@@ -9,7 +9,9 @@ export async function GET(request: Request, { params }: RouteContext<"/media/[..
   if (!MEDIA_KEY_PATTERN.test(key)) return new Response("Not found", { status: 404 });
 
   const { MEDIA } = await getEnv();
-  const head = await MEDIA.head(key);
+  const rangeHeader = request.headers.get("range");
+  const full = rangeHeader ? null : await MEDIA.get(key);
+  const head = rangeHeader ? await MEDIA.head(key) : full;
   if (!head) return new Response("Not found", { status: 404 });
 
   const headers = new Headers();
@@ -20,7 +22,7 @@ export async function GET(request: Request, { params }: RouteContext<"/media/[..
   headers.set("Cross-Origin-Resource-Policy", "same-origin");
   headers.set("Accept-Ranges", "bytes");
 
-  const range = parseRange(request.headers.get("range"), head.size);
+  const range = parseRange(rangeHeader, head.size);
   if (range === "invalid") {
     headers.set("Content-Range", `bytes */${head.size}`);
     return new Response(null, { status: 416, headers });
@@ -33,7 +35,7 @@ export async function GET(request: Request, { params }: RouteContext<"/media/[..
     return new Response(object.body as ReadableStream, { status: 206, headers });
   }
 
-  const object = await MEDIA.get(key);
+  const object = full;
   if (!object) return new Response("Not found", { status: 404 });
   headers.set("Content-Length", String(head.size));
   return new Response(object.body as ReadableStream, { headers });

@@ -2,10 +2,10 @@ import "./payment.css";
 import "./hero-media.css";
 import { ShaderArt } from "@/components/ui/shader-art";
 import Image from "next/image";
+import { navigationPrefetch } from "./navigation-prefetch";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { getActiveAd, listNotices, toHomeItem } from "@/lib/server/content";
+import { getHomeContent } from "@/lib/server/content";
 import { getPage, slogan } from "./site-data";
 import { Carousel } from "./Carousel";
 import { HeroPrinciples } from "./HeroPrinciples";
@@ -35,19 +35,17 @@ const highlights = [
   },
 ] as const;
 
-// Notices are edited in the admin panel, so they're read on every request
-// while the rest of the page stays in the prerendered shell.
+// Live content stays below Suspense, outside the prerendered shell.
 async function HomeCarousel() {
-  await connection();
-  const notices = await listNotices();
+  const { items: notices } = await getHomeContent();
   if (!notices.length) return null;
-  return <Carousel items={notices.map(toHomeItem)} />;
+  return <Carousel items={notices} />;
 }
 
 // Stream the active ad into the hero foreground.
 async function HomeAd({ slot }: { slot: 1 | 2 }) {
-  await connection();
-  const ad = await getActiveAd(slot);
+  const { ads } = await getHomeContent();
+  const ad = ads.find(ad => ad.slot === slot);
   if (!ad) return null;
 
   const label = ad.alt || ad.title;
@@ -158,7 +156,7 @@ export default function Home() {
                       className="aspect-video h-auto w-full rounded-[var(--radius-sm)] object-cover"
                     />
                     <h3>
-                      <Link className="card-link" href={page.path}>
+                      <Link className="card-link" prefetch={navigationPrefetch(page.path)} href={page.path}>
                         {page.label}
                       </Link>
                     </h3>

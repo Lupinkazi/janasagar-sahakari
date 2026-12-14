@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { CarouselItem } from "@/app/carousel-data";
 import type { GalleryCategory, GalleryPhoto } from "@/app/gallery/photos";
 import { GALLERY_CATEGORIES, type GallerySlug } from "@/lib/content/gallery-categories";
@@ -25,20 +26,59 @@ const parseDetails = (raw: string): string[] => {
   }
 };
 
-export async function listNotices(): Promise<Notice[]> {
+export const PAGE_SIZE = 24;
+type Collection = "notices" | "gallery_photos" | "testimonials" | "ads";
+export type PageQuery = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function pageWindow(table: Collection, query: Awaited<PageQuery["searchParams"]>, category?: GallerySlug) {
+  const { DB } = await getEnv();
+  const filter = category ? " WHERE category = ?" : "";
+  const count = await DB.prepare(`SELECT COUNT(*) AS n FROM ${table}${filter}`)
+    .bind(...(category ? [category] : [])).first<number>("n") ?? 0;
+  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const requested = Number(query.page);
+  let page = Number.isSafeInteger(requested) ? Math.min(pages, Math.max(1, requested)) : 1;
+  if (table === "notices" && !query.page && Number.isSafeInteger(Number(query.item))) {
+    const rank = await DB.prepare(
+      "SELECT (SELECT COUNT(*) FROM notices WHERE (position,id) < (n.position,n.id)) AS rank FROM notices n WHERE id = ?",
+    ).bind(Number(query.item)).first<number>("rank");
+    if (rank !== null) page = Math.floor(rank / PAGE_SIZE) + 1;
+  }
+  return { page, pages, offset: (page - 1) * PAGE_SIZE };
+}
+
+export async function listNotices(offset: number): Promise<Notice[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT id, title, summary, body, details, image, position FROM notices ORDER BY position, id",
-  ).all<NoticeRow>();
+    "SELECT id, title, summary, body, details, image, position FROM notices ORDER BY position, id LIMIT ? OFFSET ?",
+  ).bind(PAGE_SIZE, offset).all<NoticeRow>();
   return results.map((r) => ({ ...r, details: parseDetails(r.details) }));
 }
 
-/** Home carousel: the short summary only. */
-export const toHomeItem = (n: Notice): CarouselItem => ({
-  id: n.id,
-  image: n.image,
-  title: n.title,
-  description: n.summary,
+/** Cache only completed, public DTOs (never bindings, responses or promises). */
+type HomeContent = { items: CarouselItem[]; ads: Ad[] };
+let homeContent: { data: HomeContent; expires: number } | undefined;
+let revision = 0;
+
+export function invalidateHomeContent() {
+  revision++;
+  homeContent = undefined;
+}
+
+// React deduplicates reads by the independent Suspense boundaries within one render.
+// Only completed public values survive to the next Worker invocation.
+export const getHomeContent = cache(async (): Promise<HomeContent> => {
+  const { DB } = await getEnv();
+  const now = Date.now();
+  if (homeContent && homeContent.expires > now) return homeContent.data;
+  const version = revision;
+  const [notices, ads] = await DB.batch([
+    DB.prepare("SELECT id, title, summary AS description, image FROM notices ORDER BY position, id LIMIT 10"),
+    DB.prepare("SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 ORDER BY slot LIMIT 2"),
+  ]);
+  const data = { items: notices.results as CarouselItem[], ads: (ads.results as AdRow[]).map(toAd) };
+  if (version === revision) homeContent = { data, expires: now + 30_000 };
+  return data;
 });
 
 /** Notices page: summary followed by the longer body, plus the details list. */
@@ -64,11 +104,11 @@ type PhotoRow = {
   position: number;
 };
 
-export async function listGalleryPhotos(): Promise<GalleryPhotoRecord[]> {
+export async function listGalleryPhotos(offset: number, category?: GallerySlug): Promise<GalleryPhotoRecord[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT id, category, thumb, src_set, card_src_set, full, width, height, position FROM gallery_photos ORDER BY position, id",
-  ).all<PhotoRow>();
+    `SELECT id, category, thumb, src_set, card_src_set, full, width, height, position FROM gallery_photos ${category ? "WHERE category = ?" : ""} ORDER BY position, id LIMIT ? OFFSET ?`,
+  ).bind(...(category ? [category] : []), PAGE_SIZE, offset).all<PhotoRow>();
   return results.map((r) => ({
     id: r.id,
     category: r.category,
@@ -83,8 +123,8 @@ export async function listGalleryPhotos(): Promise<GalleryPhotoRecord[]> {
 }
 
 /** Photos grouped into the fixed categories, in tab order. */
-export async function listGalleryCategories(): Promise<GalleryCategory[]> {
-  const photos = await listGalleryPhotos();
+export async function listGalleryCategories(offset: number, category?: GallerySlug): Promise<GalleryCategory[]> {
+  const photos = await listGalleryPhotos(offset, category);
   return GALLERY_CATEGORIES.map((c) => ({
     slug: c.slug,
     label: c.label,
@@ -130,11 +170,11 @@ const toAd = (row: AdRow): Ad => ({
 });
 
 /** Admin list: active first, then by manual order. */
-export async function listAds(): Promise<Ad[]> {
+export async function listAds(offset: number): Promise<Ad[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id",
-  ).all<AdRow>();
+    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id LIMIT ? OFFSET ?",
+  ).bind(PAGE_SIZE, offset).all<AdRow>();
   return results.map(toAd);
 }
 
@@ -156,10 +196,10 @@ export type Testimonial = {
   position: number;
 };
 
-export async function listTestimonials(): Promise<Testimonial[]> {
+export async function listTestimonials(offset: number): Promise<Testimonial[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT id, name, role, quote, image, position FROM testimonials ORDER BY position, id",
-  ).all<Testimonial>();
+    "SELECT id, name, role, quote, image, position FROM testimonials ORDER BY position, id LIMIT ? OFFSET ?",
+  ).bind(PAGE_SIZE, offset).all<Testimonial>();
   return results;
 }

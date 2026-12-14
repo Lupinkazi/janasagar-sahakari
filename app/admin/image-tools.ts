@@ -67,13 +67,9 @@ export async function prepareGalleryImage(file: File) {
   try {
     const { galleryFull, galleryCard, galleryThumb } = IMAGE_SIZES;
     const full = fit(bitmap, galleryFull, galleryFull);
-    const card = fit(bitmap, galleryCard, galleryCard);
-    const thumb = cover(bitmap, galleryThumb.width, galleryThumb.height);
-    const [fullBlob, cardBlob, thumbBlob] = await Promise.all([
-      encode(full.canvas),
-      encode(card.canvas),
-      encode(thumb),
-    ]);
+    const fullBlob = await encode(full.canvas);
+    const cardBlob = await encode(fit(bitmap, galleryCard, galleryCard).canvas);
+    const thumbBlob = await encode(cover(bitmap, galleryThumb.width, galleryThumb.height));
     return {
       full: asFile(fullBlob, "full"),
       card: asFile(cardBlob, "card"),

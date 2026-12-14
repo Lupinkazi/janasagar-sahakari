@@ -1,5 +1,6 @@
 "use server";
 
+import { invalidateHomeContent } from "@/lib/server/content";
 import { refresh } from "next/cache";
 import { requireAdminAction } from "@/lib/server/auth";
 import { isGallerySlug } from "@/lib/content/gallery-categories";
@@ -117,6 +118,7 @@ export async function saveNotice(_prev: ActionResult | null, form: FormData): Pr
         .bind(title, summary, body, JSON.stringify(details), image)
         .run();
     }
+    invalidateHomeContent();
     refresh();
     return { ok: true, message: id ? "सूचना अद्यावधिक गरियो।" : "नयाँ सूचना थपियो।" };
   } catch (err) {
@@ -135,11 +137,31 @@ export async function deleteNotice(id: number): Promise<ActionResult> {
       .first<{ image: string }>();
     if (!row) return { ok: false, error: MSG.notFound };
     await deleteMedia([row.image]);
+    invalidateHomeContent();
     refresh();
     return { ok: true, message: "सूचना हटाइयो।" };
   } catch (err) {
     return failure(err);
   }
+}
+
+/** Reorder inside one atomic statement. Rank also handles legacy duplicate positions. */
+async function moveOrderedItem(table: "notices" | "testimonials", id: number, direction: "up" | "down") {
+  const { DB } = await getEnv();
+  const delta = direction === "up" ? -1 : 1;
+  await DB.prepare(`
+    WITH ranked AS MATERIALIZED (
+      SELECT id, ROW_NUMBER() OVER (ORDER BY position, id) AS rank FROM ${table}
+    ), pair AS MATERIALIZED (
+      SELECT a.rank AS origin, b.rank AS target
+      FROM ranked a JOIN ranked b ON b.rank = a.rank + ? WHERE a.id = ?
+    ), reordered AS MATERIALIZED (
+      SELECT id, CASE rank WHEN origin THEN target WHEN target THEN origin ELSE rank END - 1 AS position
+      FROM ranked CROSS JOIN pair
+    )
+    UPDATE ${table} SET position = r.position FROM reordered r
+    WHERE ${table}.id = r.id AND ${table}.position <> r.position
+  `).bind(delta, id).run();
 }
 
 /** Swaps a notice with its neighbour, which changes the carousel order. */
@@ -148,15 +170,8 @@ export async function moveNotice(id: number, direction: "up" | "down"): Promise<
   const noticeId = positiveInt(id);
   if (!noticeId || (direction !== "up" && direction !== "down")) return { ok: false, error: MSG.invalid };
   try {
-    const { DB } = await getEnv();
-    const { results } = await DB.prepare("SELECT id FROM notices ORDER BY position, id").all<{ id: number }>();
-    const ids = results.map((r) => r.id);
-    const from = ids.indexOf(noticeId);
-    const to = direction === "up" ? from - 1 : from + 1;
-    if (from < 0 || to < 0 || to >= ids.length) return { ok: true, message: "" };
-    [ids[from], ids[to]] = [ids[to], ids[from]];
-    const stmt = DB.prepare("UPDATE notices SET position = ?1 WHERE id = ?2");
-    await DB.batch(ids.map((nid, i) => stmt.bind(i, nid)));
+    await moveOrderedItem("notices", noticeId, direction);
+    invalidateHomeContent();
     refresh();
     return { ok: true, message: "क्रम परिवर्तन गरियो।" };
   } catch (err) {
@@ -177,7 +192,14 @@ async function uploadVariants(form: FormData, category: string): Promise<Variant
   const files = ["thumb", "card", "full"].map((k) => form.get(k));
   if (!width || !height || !files.every(hasFile)) return null;
   const folder = `gallery/${category}`;
-  const [thumb, card, full] = await Promise.all(files.map((f) => putImage(f, folder)));
+  const uploaded: string[] = [];
+  try {
+    for (const file of files) uploaded.push(await putImage(file, folder));
+  } catch (error) {
+    await deleteMedia(uploaded);
+    throw error;
+  }
+  const [thumb, card, full] = uploaded;
   return { thumb, card, full, width, height };
 }
 
@@ -311,6 +333,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
       : [write];
     await DB.batch(statements);
     if (uploaded && existing && media !== existing.media) await deleteMedia([existing.media]);
+    invalidateHomeContent();
     refresh();
     return { ok: true, message: id ? "विज्ञापन अद्यावधिक गरियो।" : "नयाँ विज्ञापन थपियो।" };
   } catch (err) {
@@ -335,6 +358,7 @@ export async function setAdActive(id: number, active: boolean): Promise<ActionRe
         ]
       : [DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE id = ?1").bind(adId)];
     await DB.batch(statements);
+    invalidateHomeContent();
     refresh();
     return {
       ok: true,
@@ -356,6 +380,7 @@ export async function deleteAd(id: number): Promise<ActionResult> {
       .first<{ media: string }>();
     if (!row) return { ok: false, error: MSG.notFound };
     await deleteMedia([row.media]);
+    invalidateHomeContent();
     refresh();
     return { ok: true, message: "विज्ञापन हटाइयो।" };
   } catch (err) {
@@ -435,15 +460,7 @@ export async function moveTestimonial(id: number, direction: "up" | "down"): Pro
   const testimonialId = positiveInt(id);
   if (!testimonialId || (direction !== "up" && direction !== "down")) return { ok: false, error: MSG.invalid };
   try {
-    const { DB } = await getEnv();
-    const { results } = await DB.prepare("SELECT id FROM testimonials ORDER BY position, id").all<{ id: number }>();
-    const ids = results.map((r) => r.id);
-    const from = ids.indexOf(testimonialId);
-    const to = direction === "up" ? from - 1 : from + 1;
-    if (from < 0 || to < 0 || to >= ids.length) return { ok: true, message: "" };
-    [ids[from], ids[to]] = [ids[to], ids[from]];
-    const stmt = DB.prepare("UPDATE testimonials SET position = ?1 WHERE id = ?2");
-    await DB.batch(ids.map((tid, i) => stmt.bind(i, tid)));
+    await moveOrderedItem("testimonials", testimonialId, direction);
     refresh();
     return { ok: true, message: "क्रम परिवर्तन गरियो।" };
   } catch (err) {

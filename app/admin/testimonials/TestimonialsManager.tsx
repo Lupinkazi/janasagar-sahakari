@@ -117,7 +117,7 @@ function TestimonialForm({
   );
 }
 
-export function TestimonialsManager({ testimonials }: { testimonials: Testimonial[] }) {
+export function TestimonialsManager({ testimonials, page, pages }: { page: number; pages: number; testimonials: Testimonial[] }) {
   const [editing, setEditing] = useState<Testimonial | "new" | null>(null);
   const [deleting, setDeleting] = useState<Testimonial | null>(null);
   const [status, setStatus] = useStatus();
@@ -179,7 +179,7 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
                   <button
                     aria-label={`${t.name} माथि सार्नुहोस्`}
                     className="icon-btn"
-                    disabled={pending || i === 0}
+                    disabled={pending || (page === 1 && i === 0)}
                     onClick={() => run(() => moveTestimonial(t.id, "up"))}
                     type="button"
                   >
@@ -188,7 +188,7 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
                   <button
                     aria-label={`${t.name} तल सार्नुहोस्`}
                     className="icon-btn"
-                    disabled={pending || i === testimonials.length - 1}
+                    disabled={pending || (page === pages && i === testimonials.length - 1)}
                     onClick={() => run(() => moveTestimonial(t.id, "down"))}
                     type="button"
                   >

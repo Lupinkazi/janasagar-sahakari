@@ -1,4 +1,5 @@
 import "server-only";
+import type { Blob as WorkerBlob } from "@cloudflare/workers-types";
 import { getEnv } from "./env";
 
 export const MEDIA_PREFIX = "/media/";
@@ -46,15 +47,14 @@ export class MediaError extends Error {}
 async function store(value: FormDataEntryValue | null, folder: string, accept: MediaKind | "any") {
   if (!(value instanceof File) || value.size === 0) throw new MediaError("missing");
   if (value.size > MAX_VIDEO_BYTES) throw new MediaError("too-large");
-  const bytes = new Uint8Array(await value.arrayBuffer());
-  const media = sniff(bytes.subarray(0, 16));
+  const media = sniff(new Uint8Array(await value.slice(0, 16).arrayBuffer()));
   if (!media || (accept !== "any" && media.kind !== accept)) throw new MediaError("not-media");
   const max = media.kind === "video" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-  if (bytes.byteLength > max) throw new MediaError("too-large");
+  if (value.size > max) throw new MediaError("too-large");
 
   const key = `${folder}/${crypto.randomUUID()}.${media.ext}`;
   const { MEDIA } = await getEnv();
-  await MEDIA.put(key, bytes, {
+  await MEDIA.put(key, value as unknown as WorkerBlob, {
     httpMetadata: { contentType: media.contentType, cacheControl: "public, max-age=31536000, immutable" },
   });
   return { url: MEDIA_PREFIX + key, kind: media.kind };

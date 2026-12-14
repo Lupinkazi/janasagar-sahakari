@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import { ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { GALLERY_CATEGORIES, type GallerySlug } from "@/lib/content/gallery-categories";
@@ -198,21 +200,24 @@ function EditPhotoForm({
   );
 }
 
-export function GalleryManager({ photos }: { photos: GalleryPhotoRecord[] }) {
-  const [filter, setFilter] = useState<GallerySlug | typeof ALL>(ALL);
+export function GalleryManager({ photos, filter, counts }: {
+  photos: GalleryPhotoRecord[];
+  filter: GallerySlug | typeof ALL;
+  counts: Record<string, number>;
+}) {
+  const router = useRouter();
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState<GalleryPhotoRecord | null>(null);
   const [deleting, setDeleting] = useState<GalleryPhotoRecord | null>(null);
   const [status, setStatus] = useStatus();
   const [pending, startTransition] = useTransition();
 
-  const shown = filter === ALL ? photos : photos.filter((p) => p.category === filter);
   const filters = [
-    { slug: ALL, label: "सबै", count: photos.length },
+    { slug: ALL, label: "सबै", count: Object.values(counts).reduce((sum, n) => sum + n, 0) },
     ...GALLERY_CATEGORIES.map((c) => ({
       slug: c.slug,
       label: c.label,
-      count: photos.filter((p) => p.category === c.slug).length,
+      count: counts[c.slug] ?? 0,
     })),
   ];
 
@@ -253,7 +258,7 @@ export function GalleryManager({ photos }: { photos: GalleryPhotoRecord[] }) {
             aria-pressed={filter === f.slug}
             className="admin-filter"
             key={f.slug}
-            onClick={() => setFilter(f.slug as GallerySlug | typeof ALL)}
+            onClick={() => router.push(f.slug === ALL ? "/admin/gallery" : `/admin/gallery?category=${f.slug}`, { scroll: false })}
             type="button"
           >
             {f.label}
@@ -262,7 +267,7 @@ export function GalleryManager({ photos }: { photos: GalleryPhotoRecord[] }) {
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {photos.length === 0 ? (
         <div className="admin-card admin-empty">
           <p>यस वर्गमा अहिले कुनै फोटो छैन।</p>
           <button className="btn btn--primary" onClick={() => setUploading(true)} type="button">
@@ -271,7 +276,7 @@ export function GalleryManager({ photos }: { photos: GalleryPhotoRecord[] }) {
         </div>
       ) : (
         <ul className="photo-grid" aria-busy={pending}>
-          {shown.map((p, i) => (
+          {photos.map((p, i) => (
             <li className="photo-card" key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt={`${labelOf(p.category)}: फोटो ${toNepaliDigits(i + 1)}`} loading="lazy" src={p.thumb} />

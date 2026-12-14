@@ -465,8 +465,9 @@ export function ShaderArt({
     // surface. Keep the existing hero image without starting the renderer.
     const iosPhoneVersion = /iPhone OS (\d+)/.exec(navigator.userAgent);
     if (textured && iosPhoneVersion && Number(iosPhoneVersion[1]) <= 16) {
-      setFallback(true);
-      return;
+      // No WebGL surface to tear down; the image is already visible until painted.
+      const frame = requestAnimationFrame(() => setFallback(true));
+      return () => cancelAnimationFrame(frame);
     }
     // Present complete frames instead of compositing a live WebGL surface
     // underneath the video ad and the scrolling foreground.

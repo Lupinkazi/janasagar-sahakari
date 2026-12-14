@@ -124,7 +124,7 @@ function NoticeForm({
   );
 }
 
-export function NoticesManager({ notices }: { notices: Notice[] }) {
+export function NoticesManager({ notices, page, pages }: { page: number; pages: number; notices: Notice[] }) {
   const [editing, setEditing] = useState<Notice | "new" | null>(null);
   const [deleting, setDeleting] = useState<Notice | null>(null);
   const [status, setStatus] = useStatus();
@@ -188,7 +188,7 @@ export function NoticesManager({ notices }: { notices: Notice[] }) {
                   <button
                     aria-label={`"${n.title}" माथि सार्नुहोस्`}
                     className="icon-btn"
-                    disabled={pending || i === 0}
+                    disabled={pending || (page === 1 && i === 0)}
                     onClick={() => run(() => moveNotice(n.id, "up"))}
                     type="button"
                   >
@@ -197,7 +197,7 @@ export function NoticesManager({ notices }: { notices: Notice[] }) {
                   <button
                     aria-label={`"${n.title}" तल सार्नुहोस्`}
                     className="icon-btn"
-                    disabled={pending || i === notices.length - 1}
+                    disabled={pending || (page === pages && i === notices.length - 1)}
                     onClick={() => run(() => moveNotice(n.id, "down"))}
                     type="button"
                   >

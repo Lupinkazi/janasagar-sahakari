@@ -1,5 +1,6 @@
 "use client";
 
+import { navigationPrefetch } from "./navigation-prefetch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -93,7 +94,7 @@ export function MobileMenu({ pages }: { pages: readonly NavPage[] }) {
               <li key={page.id}>
                 <Link
                   className="navigation-link"
-                  href={page.path}
+                  prefetch={navigationPrefetch(page.path)} href={page.path}
                   aria-current={pathname === page.path ? "page" : undefined}
                   onClick={close}
                 >
@@ -105,7 +106,7 @@ export function MobileMenu({ pages }: { pages: readonly NavPage[] }) {
                       <li key={sub.slug}>
                         <Link
                           className="navigation-sublink"
-                          href={`${page.path}#${sub.slug}`}
+                          prefetch={false} href={`${page.path}#${sub.slug}`}
                           onClick={close}
                         >
                           {sub.label}

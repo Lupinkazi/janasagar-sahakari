@@ -4,7 +4,7 @@ import { ArrowRight, Images, Megaphone, MessageSquareQuote, RectangleHorizontal 
 import { Suspense } from "react";
 import { GALLERY_CATEGORIES } from "@/lib/content/gallery-categories";
 import { requireAdmin } from "@/lib/server/auth";
-import { listAds, listGalleryPhotos, listNotices, listTestimonials } from "@/lib/server/content";
+import { getEnv } from "@/lib/server/env";
 import { toNepaliDigits } from "./limits";
 
 // Waits for the session check, so instant-navigation validation doesn't apply.
@@ -14,13 +14,13 @@ export const metadata: Metadata = { title: "ड्यासबोर्ड" };
 
 async function Overview() {
   await requireAdmin();
-  const [notices, photos, testimonials, ads] = await Promise.all([
-    listNotices(),
-    listGalleryPhotos(),
-    listTestimonials(),
-    listAds(),
+  const { DB } = await getEnv();
+  const [counts, categories] = await DB.batch<Record<string, string | number>>([
+    DB.prepare("SELECT (SELECT COUNT(*) FROM notices) AS notices, (SELECT COUNT(*) FROM testimonials) AS testimonials, (SELECT COUNT(*) FROM ads WHERE active=1) AS activeAds"),
+    DB.prepare("SELECT category, COUNT(*) AS n FROM gallery_photos GROUP BY category"),
   ]);
-  const activeAds = ads.filter((ad) => ad.active).length;
+  const { notices, testimonials, activeAds } = counts.results[0] as Record<string, number>;
+  const photos = Object.fromEntries(categories.results.map(({ category, n }) => [String(category), Number(n)]));
   return (
     <>
       {/* Skip link for keyboard accessibility */}
@@ -45,7 +45,7 @@ async function Overview() {
           <h2 id="stat-notices">सूचना / स्लाइडर</h2>
           <p className="admin-stat__value">
             <span className="sr-only">सूचना र स्लाइडर: </span>
-            {toNepaliDigits(notices.length)}
+            {toNepaliDigits(notices)}
           </p>
           <p className="admin-hint">गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा देखिन्छ।</p>
           <Link 
@@ -65,13 +65,13 @@ async function Overview() {
           <h2 id="stat-gallery">ग्यालरी फोटो</h2>
           <p className="admin-stat__value">
             <span className="sr-only">ग्यालरी फोटो: </span>
-            {toNepaliDigits(photos.length)}
+            {toNepaliDigits(Object.values(photos).reduce((a, b) => a + b, 0))}
           </p>
           <ul className="admin-stat__list" aria-label="वर्गहरू अनुसार फोटो">
             {GALLERY_CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <span>{c.label}</span>
-                <b>{toNepaliDigits(photos.filter((p) => p.category === c.slug).length)}</b>
+                <b>{toNepaliDigits(photos[c.slug] ?? 0)}</b>
               </li>
             ))}
           </ul>
@@ -92,7 +92,7 @@ async function Overview() {
           <h2 id="stat-testimonials">अभिव्यक्ति</h2>
           <p className="admin-stat__value">
             <span className="sr-only">अभिव्यक्ति: </span>
-            {toNepaliDigits(testimonials.length)}
+            {toNepaliDigits(testimonials)}
           </p>
           <p className="admin-hint">अभिव्यक्ति पृष्ठमा देखिन्छ।</p>
           <Link 

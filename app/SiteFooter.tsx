@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { navigationPrefetch } from "./navigation-prefetch";
 import Link from "next/link";
 import { officeAddress, officeEmail, officePhones } from "./contact/details";
 import { getPage, navPages, orgName, socialLinks } from "./site-data";
@@ -23,7 +24,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__brand">
-          <Link href="/" className="site-footer__logo" aria-label={orgName}>
+          <Link prefetch={false} href="/" className="site-footer__logo" aria-label={orgName}>
             <Image
               src="/janasagar_logo.webp"
               alt=""
@@ -57,7 +58,7 @@ export function SiteFooter() {
           <ul>
             {navPages.map((page) => (
               <li key={page.id}>
-                <Link href={page.path}>{page.label}</Link>
+                <Link prefetch={navigationPrefetch(page.path)} href={page.path}>{page.label}</Link>
               </li>
             ))}
           </ul>
@@ -68,11 +69,11 @@ export function SiteFooter() {
           <ul>
             {savings.subItems?.slice(0, 6).map((sub) => (
               <li key={sub.slug}>
-                <Link href={`${savings.path}#${sub.slug}`}>{sub.label}</Link>
+                <Link prefetch={false} href={`${savings.path}#${sub.slug}`}>{sub.label}</Link>
               </li>
             ))}
             <li>
-              <Link href={savings.path}>सबै बचत योजना</Link>
+              <Link prefetch={false} href={savings.path}>सबै बचत योजना</Link>
             </li>
           </ul>
         </nav>
@@ -82,11 +83,11 @@ export function SiteFooter() {
           <ul>
             {management.subItems?.slice(0, 6).map((sub) => (
               <li key={sub.slug}>
-                <Link href={`${management.path}#${sub.slug}`}>{sub.label}</Link>
+                <Link prefetch={false} href={`${management.path}#${sub.slug}`}>{sub.label}</Link>
               </li>
             ))}
             <li>
-              <Link href={management.path}>सबै समिति</Link>
+              <Link prefetch={false} href={management.path}>सबै समिति</Link>
             </li>
           </ul>
         </nav>

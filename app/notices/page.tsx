@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./notices.css";
 import { Suspense } from "react";
-import { listNotices, toNoticeItem } from "@/lib/server/content";
+import { Pagination } from "../Pagination";
+import { pageWindow, listNotices, toNoticeItem } from "@/lib/server/content";
 import { Carousel } from "../Carousel";
 import { PageShell } from "../PageShell";
 
@@ -10,9 +11,12 @@ export const metadata: Metadata = { title: "सूचना | जनसागर
 async function renderNotice({
   searchParams,
 }: {
-  searchParams: Promise<{ item?: string | string[] }>;
+  searchParams: Promise<{ item?: string | string[]; page?: string }>;
 }) {
-  const [{ item }, notices] = await Promise.all([searchParams, listNotices()]);
+  const query = await searchParams;
+  const { item } = query;
+  const window = await pageWindow("notices", query);
+  const notices = await listNotices(window.offset);
   if (!notices.length) {
     return (
       <section className="content-section">
@@ -26,20 +30,20 @@ async function renderNotice({
   const parsed = Number(Array.isArray(item) ? item[0] : item);
   const initialId = items.some((n) => n.id === parsed) ? parsed : undefined;
   return (
-    <Carousel
+    <><Carousel
       // Remount when the requested notice changes, because the carousel only
       // reads `initialId` on first render.
-      key={initialId ?? "none"}
+      key={initialId ?? `page-${window.page}`}
       items={items}
       variant="vertical"
       label="सूचना"
       autoPlay={false}
       initialId={initialId}
-    />
+    /><Pagination {...window} /></>
   );
 }
 
-type NoticesProps = { searchParams: Promise<{ item?: string | string[] }> };
+type NoticesProps = { searchParams: Promise<{ item?: string | string[]; page?: string }> };
 
 async function NoticesContent({ searchParams }: NoticesProps) {
   // Resolve the carousel before mounting deep links below it; replacing the

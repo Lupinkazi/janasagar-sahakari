@@ -22,7 +22,7 @@ export function HeroPrinciples() {
       <NoticeScroller label="सहकारीका सिद्धान्तहरू">
         {cooperativePrinciples.map((principle, i) => (
           <li key={principle.id}>
-            <Announcement scroll={false} href={`/notices?highlight=${principle.id}#${principle.id}`}>
+            <Announcement prefetch={false} scroll={false} href={`/notices?highlight=${principle.id}#${principle.id}`}>
               <AnnouncementTag aria-hidden="true">{toNepaliDigits(i + 1)}</AnnouncementTag>
               <AnnouncementTitle>{principle.summary}</AnnouncementTitle>
             </Announcement>

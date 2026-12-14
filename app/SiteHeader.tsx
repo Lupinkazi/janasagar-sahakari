@@ -24,7 +24,7 @@ export function SiteHeader() {
       {/* One compact row: logo, navigation, menu button. Hides while scrolling down. */}
       <header className="site-header" id="top">
         <div className="site-header__inner">
-          <Link className="site-logo" href="/" aria-label={orgName}>
+          <Link prefetch={false} className="site-logo" href="/" aria-label={orgName}>
             <Image
               src="/janasagar_logo.webp"
               alt="जनसागर सहकारीको लोगो"

@@ -335,7 +335,7 @@ export function Carousel({
           <div className="carousel-card__content">
             <h2 className="carousel-card__title">{active.title}</h2>
             <p className="carousel-card__description">{active.description}</p>
-            <Link className="btn btn--primary btn--slow-transition" href={`/notices?item=${active.id}`}>
+            <Link prefetch={false} className="btn btn--primary btn--slow-transition" href={`/notices?item=${active.id}`}>
               थप हेर्नुहोस्
             </Link>
             {previews}

@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ParallaxBackground } from "../ParallaxBackground";
@@ -22,9 +23,9 @@ function buildTabs(categories: GalleryCategory[]): Tab[] {
   return [{ slug: ALL, label: "सबै", photos: categoryTabs.flatMap((t) => t.photos) }, ...categoryTabs];
 }
 
-export function GalleryView({ categories }: { categories: GalleryCategory[] }) {
+export function GalleryView({ categories, activeSlug }: { activeSlug: string; categories: GalleryCategory[] }) {
   const tabs = useMemo(() => buildTabs(categories), [categories]);
-  const [activeSlug, setActiveSlug] = useState(ALL);
+  const router = useRouter();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -33,7 +34,8 @@ export function GalleryView({ categories }: { categories: GalleryCategory[] }) {
   const photos = active.photos;
 
   const selectTab = (slug: string) => {
-    setActiveSlug(slug);
+    setOpenIndex(null);
+    router.push(slug === ALL ? "/gallery" : `/gallery?category=${slug}`, { scroll: false });
   };
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {

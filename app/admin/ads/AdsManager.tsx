@@ -202,13 +202,13 @@ function AdForm({
   );
 }
 
-export function AdsManager({ ads }: { ads: Ad[] }) {
+export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["slot"][] }) {
   const [editing, setEditing] = useState<Ad | "new" | null>(null);
   const [deleting, setDeleting] = useState<Ad | null>(null);
   const [status, setStatus] = useStatus();
   const [pending, startTransition] = useTransition();
-  const defaultSlot = ads.some((ad) => ad.slot === 1 && ad.active) ? 2 : 1;
-  const anyActive = ads.some((ad) => ad.slot === defaultSlot && ad.active);
+  const defaultSlot = activeSlots.includes(1) ? 2 : 1;
+  const anyActive = activeSlots.includes(defaultSlot);
 
   const run = (action: () => Promise<{ ok: boolean; message?: string; error?: string }>, after?: () => void) =>
     startTransition(async () => {

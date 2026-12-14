@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { navigationPrefetch } from "./navigation-prefetch";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -107,7 +108,7 @@ export function DropdownNavigation({
             <li key={item.id}>
               <Link
                 {...triggerProps}
-                href={item.href}
+                prefetch={navigationPrefetch(item.href)} href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
                 aria-expanded={hasSub ? isOpen : undefined}
                 aria-controls={hasSub ? `${item.id}-menu` : undefined}
@@ -166,7 +167,7 @@ export function DropdownNavigation({
                 <li key={sub.label}>
                   <Link
                     className="dropdown-nav__sublink"
-                    href={sub.href}
+                    prefetch={false} href={sub.href}
                     aria-current={pathname === sub.href ? "page" : undefined}
                     onClick={closeAll}
                   >

@@ -22,7 +22,7 @@ export function LoginForm() {
       className="admin-form login-form"
     >
       <div className="admin-field">
-        <label htmlFor="email">इमेल (Gmail)</label>
+        <label htmlFor="email">Email address</label>
         <input
           autoCapitalize="none"
           autoComplete="username"
@@ -43,7 +43,7 @@ export function LoginForm() {
       </div>
 
       <div className="admin-field">
-        <label htmlFor="current-password">पासवर्ड</label>
+        <label htmlFor="current-password">Password</label>
         <div className="password-input">
           <input
             autoComplete="current-password"
@@ -58,7 +58,7 @@ export function LoginForm() {
           />
           <button
             aria-controls="current-password"
-            aria-label={showPassword ? "पासवर्ड लुकाउनुहोस्" : "पासवर्ड देखाउनुहोस्"}
+            aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
             className="password-input__toggle"
             onClick={() => setShowPassword((v) => !v)}
@@ -77,11 +77,11 @@ export function LoginForm() {
       <button className="btn btn--primary admin-submit" disabled={pending} type="submit">
         {pending ? (
           <>
-            <LoaderCircle aria-hidden className="spin" size={18} /> जाँच गर्दै…
+            <LoaderCircle aria-hidden className="spin" size={18} /> Signing in…
           </>
         ) : (
           <>
-            <LogIn aria-hidden size={18} /> लगइन गर्नुहोस्
+            <LogIn aria-hidden size={18} /> Sign in
           </>
         )}
       </button>

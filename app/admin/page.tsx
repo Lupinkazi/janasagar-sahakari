@@ -129,7 +129,7 @@ async function Overview() {
             <span className="admin-stat__icon" aria-hidden="true"><GalleryHorizontal size={22} /></span>
           </header>
           <h2>Hero slideshow</h2>
-          <p className="admin-hint">Manage the images that rotate every two seconds on the homepage.</p>
+          <p className="admin-hint">Manage the images that rotate every three seconds on the homepage.</p>
           <Link className="btn btn--tint" href="/admin/slideshow" aria-label="Manage hero slideshow">
             Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>

@@ -1,9 +1,8 @@
 import { isGallerySlug } from "@/lib/content/gallery-categories";
 import type { Metadata } from "next";
 import { Pagination } from "../Pagination";
-import { pageWindow, type PageQuery } from "@/lib/server/content";
+import { listGalleryCategories, pageWindow, PAGE_SIZE, type PageQuery } from "@/lib/server/content";
 import { Suspense } from "react";
-import { listGalleryCategories } from "@/lib/server/content";
 import { PageShell } from "../PageShell";
 import { GalleryView } from "./GalleryView";
 
@@ -13,8 +12,18 @@ export const metadata: Metadata = { title: "ग्यालरी | जनसा
 async function Gallery({ searchParams }: PageQuery) {
   const query = await searchParams;
   const category = isGallerySlug(query.category) ? query.category : undefined;
-  const window = await pageWindow("gallery_photos", query, category);
-  return <><GalleryView activeSlug={category ?? "all"} categories={await listGalleryCategories(window.offset, category)} /><Pagination {...window} category={category} /></>;
+  const { page, pages, count, offset } = await pageWindow("gallery_photos", query, category);
+  // Keep both sides of the All corridor populated, even with one photo over a page boundary.
+  // Category tabs and admin lists retain their fixed page size.
+  const start = category ? offset : Math.floor(((page - 1) * count) / pages);
+  const limit = category ? PAGE_SIZE : Math.floor((page * count) / pages) - start;
+  const categories = await listGalleryCategories(start, category, limit);
+  return (
+    <>
+      <GalleryView key={page} activeSlug={category ?? "all"} categories={categories} />
+      <Pagination page={page} pages={pages} category={category} />
+    </>
+  );
 }
 
 export default function Page(props: PageQuery) {

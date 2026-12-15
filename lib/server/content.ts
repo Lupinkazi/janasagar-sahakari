@@ -44,7 +44,7 @@ export async function pageWindow(table: Collection, query: Awaited<PageQuery["se
     ).bind(Number(query.item)).first<number>("rank");
     if (rank !== null) page = Math.floor(rank / PAGE_SIZE) + 1;
   }
-  return { page, pages, offset: (page - 1) * PAGE_SIZE };
+  return { page, pages, count, offset: (page - 1) * PAGE_SIZE };
 }
 
 export async function listNotices(offset: number): Promise<Notice[]> {
@@ -104,11 +104,11 @@ type PhotoRow = {
   position: number;
 };
 
-export async function listGalleryPhotos(offset: number, category?: GallerySlug): Promise<GalleryPhotoRecord[]> {
+export async function listGalleryPhotos(offset: number, category?: GallerySlug, limit = PAGE_SIZE): Promise<GalleryPhotoRecord[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
     `SELECT id, category, thumb, src_set, card_src_set, full, width, height, position FROM gallery_photos ${category ? "WHERE category = ?" : ""} ORDER BY position, id LIMIT ? OFFSET ?`,
-  ).bind(...(category ? [category] : []), PAGE_SIZE, offset).all<PhotoRow>();
+  ).bind(...(category ? [category] : []), limit, offset).all<PhotoRow>();
   return results.map((r) => ({
     id: r.id,
     category: r.category,
@@ -123,8 +123,8 @@ export async function listGalleryPhotos(offset: number, category?: GallerySlug):
 }
 
 /** Photos grouped into the fixed categories, in tab order. */
-export async function listGalleryCategories(offset: number, category?: GallerySlug): Promise<GalleryCategory[]> {
-  const photos = await listGalleryPhotos(offset, category);
+export async function listGalleryCategories(offset: number, category?: GallerySlug, limit = PAGE_SIZE): Promise<GalleryCategory[]> {
+  const photos = await listGalleryPhotos(offset, category, limit);
   return GALLERY_CATEGORIES.map((c) => ({
     slug: c.slug,
     label: c.label,

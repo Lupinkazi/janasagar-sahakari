@@ -122,7 +122,7 @@ export function EndlessGallery({ photos, onOpen, paused = false }: Props) {
         force3D: true,
       });
     });
-  }, [layout]);
+  }, [layout, slots]);
 
   const ready = layout !== null;
   useEffect(() => {

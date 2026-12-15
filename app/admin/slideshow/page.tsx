@@ -19,7 +19,7 @@ export default async function SlideshowPage({ searchParams }: PageQuery) {
       <header className="admin-page-header">
         <div>
           <h1>Hero slideshow</h1>
-          <p>Images appear in this order on the homepage, changing every two seconds.</p>
+          <p>Images appear in this order on the homepage, changing every three seconds.</p>
         </div>
         <a className="btn btn--outline" href="/" target="_blank" rel="noopener">View homepage</a>
       </header>

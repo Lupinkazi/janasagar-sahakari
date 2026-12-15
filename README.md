@@ -132,7 +132,7 @@ landscape images (16:9 recommended), click **Upload images**, and wait for
 the upload to finish. Add alt text with **Save text** and use the arrows to
 reorder slides. Changes are public on the next homepage load. With no images
 the slideshow is hidden; one image is static. Multiple images loop every
-two seconds, starting paused for visitors who prefer reduced motion.
+three seconds while the page is visible.
 
 ## Updating photos
 

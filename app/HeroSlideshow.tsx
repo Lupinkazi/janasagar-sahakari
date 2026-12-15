@@ -1,32 +1,25 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SlidePage } from "@/lib/server/slides";
 
 export function HeroSlideshow({ initial }: { initial: SlidePage }) {
   const [page, setPage] = useState(initial);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
   const multiple = initial.items.length > 1;
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setPaused(motion.matches);
     const syncVisibility = () => setVisible(!document.hidden);
-    syncMotion();
     syncVisibility();
-    motion.addEventListener("change", syncMotion);
     document.addEventListener("visibilitychange", syncVisibility);
     return () => {
-      motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
 
   useEffect(() => {
-    if (!multiple || paused || !visible) return;
+    if (!multiple || !visible) return;
     const controller = new AbortController();
     const { signal } = controller;
     const nextIndex = (index + 1) % page.items.length;
@@ -58,12 +51,12 @@ export function HeroSlideshow({ initial }: { initial: SlidePage }) {
         setPage(nextPage);
         setIndex(nextIndex);
       }
-    }, 2000);
+    }, 3000);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [index, initial, multiple, page, paused, visible]);
+  }, [index, initial, multiple, page, visible]);
 
   const slide = page.items[index];
   return (
@@ -71,12 +64,6 @@ export function HeroSlideshow({ initial }: { initial: SlidePage }) {
       <div className="hero-ad__frame">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="hero-ad__media" src={slide.image} alt={slide.alt} />
-        {multiple && (
-          <button type="button" aria-label={paused ? "स्लाइड शो चलाउनुहोस्" : "स्लाइड शो रोक्नुहोस्"}
-            onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
-          </button>
-        )}
       </div>
     </section>
   );

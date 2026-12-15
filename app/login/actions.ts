@@ -6,10 +6,10 @@ import { isSameOriginRequest, signIn } from "@/lib/server/auth";
 export type LoginState = { error: string; email: string } | null;
 
 const MSG = {
-  invalid: "इमेल वा पासवर्ड मिलेन। कृपया फेरि प्रयास गर्नुहोस्।",
-  locked: "धेरै पटक गलत प्रयास भयो। कृपया १५ मिनेटपछि फेरि प्रयास गर्नुहोस्।",
-  misconfigured: "लगइन अहिले उपलब्ध छैन। कृपया वेबसाइट व्यवस्थापकलाई सम्पर्क गर्नुहोस्।",
-  blocked: "यो अनुरोध स्वीकार गर्न सकिएन। कृपया पृष्ठ रिफ्रेस गरेर फेरि प्रयास गर्नुहोस्।",
+  invalid: "Incorrect email or password. Please try again.",
+  locked: "Too many attempts. Try again in 15 minutes.",
+  misconfigured: "Sign-in is unavailable. Contact the website administrator.",
+  blocked: "Refresh the page and try signing in again.",
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

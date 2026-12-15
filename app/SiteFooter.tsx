@@ -39,15 +39,6 @@ const socialIcons = {
       <circle cx="17.1" cy="6.95" r="1.05" />
     </g>
   ),
-  gmail: (
-    <g>
-      <path fill="#4285f4" d="M1.64 21h2.72V10.09L0 6.82v12.54C0 20.27.73 21 1.64 21Z" />
-      <path fill="#34a853" d="M19.64 21h2.72c.91 0 1.64-.73 1.64-1.64V6.82l-4.36 3.27Z" />
-      <path fill="#fbbc04" d="M19.64 3v7.09L24 6.82V4.64a2.45 2.45 0 0 0-3.93-1.96Z" />
-      <path fill="#ea4335" d="M4.36 3 12 8.73 19.64 3v7.09L12 15.82l-7.64-5.73Z" />
-      <path fill="#c5221f" d="M0 4.64v2.18l4.36 3.27V3l-.43-.32A2.45 2.45 0 0 0 0 4.64Z" />
-    </g>
-  ),
 } as const;
 
 export function SiteFooter() {
@@ -69,7 +60,6 @@ export function SiteFooter() {
             {([...socialLinks,
               { id: "instagram", label: "Search Instagram for Janasagar", href: "https://www.instagram.com/explore/search/keyword/?q=janasagar" },
               { id: "youtube", label: "Search YouTube for Janasagar", href: "https://www.youtube.com/results?search_query=Janasagar+Sahakari" },
-              { id: "gmail", label: "Gmail: " + officeEmail, href: `mailto:${officeEmail}` },
             ] as const).map((s) => (
               <li key={s.id}>
                 <a

@@ -2702,7 +2702,7 @@ html {
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--border);
-  background: var(--green-mist);
+  background: linear-gradient(180deg, #a9dfc2, #7cc99a);
   box-shadow: 0 1px 3px rgb(32 53 47 / 0.04);
 }
 .site-header__inner {
@@ -2905,6 +2905,9 @@ a.hero-ad__frame:hover {
   block-size: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
+}
+.hero-slideshow .hero-ad__media {
+  object-fit: cover;
 }
 @media (max-width: 640px) {
   .hero__field {
@@ -5354,10 +5357,6 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
 @media (min-width: 160rem) {
   .site-header__inner { width: min(90%, 144rem); }
   .desktop-navigation .navigation-link { font-size: clamp(1.375rem, 0.8vw, 1.875rem); }
-}
-
-body:has(#hero-heading) .site-header {
-  background: linear-gradient(180deg, #a9dfc2, #7cc99a);
 }
 
 .landing .hero__headline .hero__actions .btn {

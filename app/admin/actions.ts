@@ -11,13 +11,13 @@ import { AD_LIMITS as AL, NOTICE_LIMITS as L, TESTIMONIAL_LIMITS as TL } from ".
 export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
 
 const MSG = {
-  invalid: "कृपया सबै अनिवार्य क्षेत्र सही रूपमा भर्नुहोस्।",
-  image: "फोटो अपलोड गर्न सकिएन। JPG, PNG वा WebP फोटो (८ MB भन्दा सानो) छान्नुहोस्।",
-  imageRequired: "कृपया फोटो छान्नुहोस्।",
-  media: "विज्ञापन अपलोड गर्न सकिएन। JPG, PNG, WebP, GIF, AVIF, MP4 वा WebM फाइल (२० MB भन्दा सानो) छान्नुहोस्।",
-  mediaRequired: "कृपया विज्ञापनको फोटो वा भिडियो छान्नुहोस्।",
-  notFound: "यो सामग्री फेला परेन। पृष्ठ रिफ्रेस गर्नुहोस्।",
-  failed: "परिवर्तन सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+  invalid: "Check all required fields and try again.",
+  image: "Upload failed. Choose a JPG, PNG or WebP image under 8 MB.",
+  imageRequired: "Choose a photo.",
+  media: "Upload failed. Choose a JPG, PNG, WebP, GIF, AVIF, MP4 or WebM file under 20 MB.",
+  mediaRequired: "Choose an image or video for the ad.",
+  notFound: "Item not found. Refresh the page.",
+  failed: "Could not save changes. Please try again.",
 };
 
 /** Trimmed single-line text with control characters removed. */
@@ -120,7 +120,7 @@ export async function saveNotice(_prev: ActionResult | null, form: FormData): Pr
     }
     invalidateHomeContent();
     refresh();
-    return { ok: true, message: id ? "सूचना अद्यावधिक गरियो।" : "नयाँ सूचना थपियो।" };
+    return { ok: true, message: id ? "Notice updated." : "Notice added." };
   } catch (err) {
     return failure(err);
   }
@@ -139,7 +139,7 @@ export async function deleteNotice(id: number): Promise<ActionResult> {
     await deleteMedia([row.image]);
     invalidateHomeContent();
     refresh();
-    return { ok: true, message: "सूचना हटाइयो।" };
+    return { ok: true, message: "Notice deleted." };
   } catch (err) {
     return failure(err);
   }
@@ -173,7 +173,7 @@ export async function moveNotice(id: number, direction: "up" | "down"): Promise<
     await moveOrderedItem("notices", noticeId, direction);
     invalidateHomeContent();
     refresh();
-    return { ok: true, message: "क्रम परिवर्तन गरियो।" };
+    return { ok: true, message: "Order updated." };
   } catch (err) {
     return failure(err);
   }
@@ -218,7 +218,7 @@ export async function addGalleryPhoto(form: FormData): Promise<ActionResult> {
       .bind(category, v.thumb, `${v.thumb} 960w`, `${v.card} 960w`, v.full, v.width, v.height)
       .run();
     refresh();
-    return { ok: true, message: "फोटो थपियो।" };
+    return { ok: true, message: "Photo added." };
   } catch (err) {
     return failure(err);
   }
@@ -259,7 +259,7 @@ export async function updateGalleryPhoto(form: FormData): Promise<ActionResult> 
         .run();
     }
     refresh();
-    return { ok: true, message: "फोटो अद्यावधिक गरियो।" };
+    return { ok: true, message: "Photo updated." };
   } catch (err) {
     return failure(err);
   }
@@ -277,7 +277,7 @@ export async function deleteGalleryPhoto(id: number): Promise<ActionResult> {
     if (!row) return { ok: false, error: MSG.notFound };
     await deleteMedia([row.thumb, row.card_src_set, row.full]);
     refresh();
-    return { ok: true, message: "फोटो हटाइयो।" };
+    return { ok: true, message: "Photo deleted." };
   } catch (err) {
     return failure(err);
   }
@@ -335,7 +335,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
     if (uploaded && existing && media !== existing.media) await deleteMedia([existing.media]);
     invalidateHomeContent();
     refresh();
-    return { ok: true, message: id ? "विज्ञापन अद्यावधिक गरियो।" : "नयाँ विज्ञापन थपियो।" };
+    return { ok: true, message: id ? "Ad updated." : "Ad added." };
   } catch (err) {
     return failure(err, MSG.media);
   }
@@ -362,7 +362,7 @@ export async function setAdActive(id: number, active: boolean): Promise<ActionRe
     refresh();
     return {
       ok: true,
-      message: active ? "विज्ञापन सक्रिय गरियो। अब गृहपृष्ठमा देखिन्छ।" : "विज्ञापन निष्क्रिय गरियो।",
+      message: active ? "Ad activated. It now appears on the homepage." : "Ad deactivated.",
     };
   } catch (err) {
     return failure(err);
@@ -382,7 +382,7 @@ export async function deleteAd(id: number): Promise<ActionResult> {
     await deleteMedia([row.media]);
     invalidateHomeContent();
     refresh();
-    return { ok: true, message: "विज्ञापन हटाइयो।" };
+    return { ok: true, message: "Ad deleted." };
   } catch (err) {
     return failure(err);
   }
@@ -431,7 +431,7 @@ export async function saveTestimonial(form: FormData): Promise<ActionResult> {
         .run();
     }
     refresh();
-    return { ok: true, message: id ? "अभिव्यक्ति अद्यावधिक गरियो।" : "नयाँ अभिव्यक्ति थपियो।" };
+    return { ok: true, message: id ? "Testimonial updated." : "Testimonial added." };
   } catch (err) {
     return failure(err);
   }
@@ -449,7 +449,7 @@ export async function deleteTestimonial(id: number): Promise<ActionResult> {
     if (!row) return { ok: false, error: MSG.notFound };
     await deleteMedia([row.image]);
     refresh();
-    return { ok: true, message: "अभिव्यक्ति हटाइयो।" };
+    return { ok: true, message: "Testimonial deleted." };
   } catch (err) {
     return failure(err);
   }
@@ -462,7 +462,7 @@ export async function moveTestimonial(id: number, direction: "up" | "down"): Pro
   try {
     await moveOrderedItem("testimonials", testimonialId, direction);
     refresh();
-    return { ok: true, message: "क्रम परिवर्तन गरियो।" };
+    return { ok: true, message: "Order updated." };
   } catch (err) {
     return failure(err);
   }

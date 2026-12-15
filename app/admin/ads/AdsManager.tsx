@@ -5,10 +5,10 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import type { Ad, AdMediaType } from "@/lib/server/content";
 import { deleteAd, saveAd, setAdActive } from "../actions";
 import { prepareAdMedia } from "../image-tools";
-import { AD_LIMITS as L, AD_MEDIA_MAX_MB, toNepaliDigits } from "../limits";
+import { AD_LIMITS as L, AD_MEDIA_MAX_MB } from "../limits";
 import { AdminDialog, ConfirmDialog, StatusToast, useStatus } from "../ui";
 
-const FAILED = "परिवर्तन सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।";
+const FAILED = "Could not save changes. Please try again.";
 const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm";
 
 /** File picker with a preview that works for both images and videos. */
@@ -51,7 +51,7 @@ function AdMediaPicker({
               <img alt="" src={shown.src} />
             )
           ) : (
-            <span>कुनै फाइल छानिएको छैन</span>
+            <span>No file selected</span>
           )}
         </div>
         <div className="image-picker__control">
@@ -99,7 +99,7 @@ function AdForm({
     const data = new FormData(event.currentTarget);
     setError(null);
     if (file && file.size > AD_MEDIA_MAX_MB * 1024 * 1024) {
-      setError(`फाइल धेरै ठूलो छ। बढीमा ${toNepaliDigits(AD_MEDIA_MAX_MB)} MB को फाइल छान्नुहोस्।`);
+      setError(`File too large. Maximum size: ${String(AD_MEDIA_MAX_MB)} MB.`);
       return;
     }
     startTransition(async () => {
@@ -120,7 +120,7 @@ function AdForm({
       {ad ? <input name="id" type="hidden" value={ad.id} /> : null}
       <div className="admin-field">
         <label htmlFor="ad-title">
-          नाम<b aria-hidden="true"> *</b>
+          Name<b aria-hidden="true"> *</b>
         </label>
         <input
           autoComplete="off"
@@ -132,28 +132,28 @@ function AdForm({
           required
           type="text"
         />
-        <p className="admin-hint">प्यानलमा चिन्नका लागि मात्र; वेबसाइटमा देखिँदैन।</p>
+        <p className="admin-hint">For internal use only. Not shown on the website.</p>
       </div>
       <div className="admin-field">
-        <label htmlFor="ad-slot">विज्ञापन स्थान</label>
+        <label htmlFor="ad-slot">Ad placement</label>
         <select id="ad-slot" name="slot" defaultValue={ad?.slot ?? defaultSlot}>
-          <option value="1">१ · मुख्य शीर्षकमुनि</option>
-          <option value="2">२ · सहकारीका सिद्धान्तहरू माथि</option>
+          <option value="1">1 · Below the main heading</option>
+          <option value="2">2 · Above the cooperative principles</option>
         </select>
       </div>
       <AdMediaPicker
         currentKind={ad?.mediaType}
         currentSrc={ad?.media}
-        hint={`चित्र (JPG, PNG, WebP, GIF, AVIF) वा भिडियो (MP4, WebM), बढीमा ${toNepaliDigits(AD_MEDIA_MAX_MB)} MB। ${
-          ad ? "नयाँ फाइल छानेमा पुरानो फाइल बदलिन्छ (ऐच्छिक)।" : "ठूला चित्रहरू स्वतः सानो बनाइन्छन्।"
+        hint={`Image (JPG, PNG, WebP, GIF, AVIF) or video (MP4, WebM), up to ${String(AD_MEDIA_MAX_MB)} MB. ${
+          ad ? "Choose a new file to replace the current one (optional)." : "Large images are resized automatically."
         }`}
         id="ad-media"
-        label="विज्ञापन फाइल"
+        label="Ad file"
         onChange={setFile}
         required={!ad}
       />
       <div className="admin-field">
-        <label htmlFor="ad-alt">वैकल्पिक पाठ</label>
+        <label htmlFor="ad-alt">Alt text</label>
         <input
           autoComplete="off"
           defaultValue={ad?.alt}
@@ -162,10 +162,10 @@ function AdForm({
           name="alt"
           type="text"
         />
-        <p className="admin-hint">विज्ञापनमा के छ भन्ने छोटो वर्णन। स्क्रिन रिडरले पढ्छ। खाली राखेमा नाम प्रयोग हुन्छ।</p>
+        <p className="admin-hint">Briefly describe the ad for screen readers. If blank, the ad name will be used.</p>
       </div>
       <div className="admin-field">
-        <label htmlFor="ad-href">लिङ्क</label>
+        <label htmlFor="ad-href">Link</label>
         <input
           aria-describedby="ad-href-hint"
           autoComplete="off"
@@ -173,29 +173,29 @@ function AdForm({
           id="ad-href"
           maxLength={L.hrefMax}
           name="href"
-          placeholder="https://example.com वा /contact"
+          placeholder="https://example.com or /contact"
           type="text"
         />
         <p className="admin-hint" id="ad-href-hint">
-          ऐच्छिक। विज्ञापनमा क्लिक गर्दा यो ठेगाना खुल्छ। बाह्य लिङ्क https:// बाट सुरु हुनुपर्छ।
+          Optional. Clicking the ad opens this address. External links must start with https://.
         </p>
       </div>
       <div className="admin-field">
         <label className="choice">
           <input checked={active} name="active" onChange={(e) => setActive(e.currentTarget.checked)} type="checkbox" value="1" />
-          <span>गृहपृष्ठमा सक्रिय राख्नुहोस्</span>
+          <span>Show on homepage</span>
         </label>
-        <p className="admin-hint">नयाँ विज्ञापन सक्रिय गर्दा त्यही स्थानको अघिल्लो विज्ञापन मात्र निष्क्रिय हुन्छ।</p>
+        <p className="admin-hint">Activating this ad replaces only the active ad in the same placement.</p>
       </div>
       <p className="admin-alert admin-alert--error" hidden={!error} role="alert">
         {error}
       </p>
       <div className="admin-dialog__actions">
         <button className="btn btn--outline" onClick={onCancel} type="button">
-          रद्द गर्नुहोस्
+          Cancel
         </button>
         <button className="btn btn--primary" disabled={pending} type="submit">
-          {pending ? "सुरक्षित गर्दै…" : ad ? "परिवर्तन सुरक्षित गर्नुहोस्" : "विज्ञापन थप्नुहोस्"}
+          {pending ? "Saving…" : ad ? "Save changes" : "Add ad"}
         </button>
       </div>
     </form>
@@ -226,27 +226,27 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
     <>
       <header className="admin-page-header">
         <div>
-          <p className="eyebrow">सामग्री</p>
-          <h1>विज्ञापन</h1>
+          <p className="eyebrow">Content</p>
+          <h1>Ads</h1>
           <p>
-            गृहपृष्ठका दुई स्थानमा छुट्टाछुट्टै चित्र वा भिडियो राख्न सकिन्छ।
+            Choose a separate image or video for each of the two homepage placements.
           </p>
         </div>
         <div className="admin-page-header__actions">
           <a className="btn btn--outline" href="/" rel="noopener" target="_blank">
-            <ExternalLink aria-hidden size={18} /> गृहपृष्ठ
+            <ExternalLink aria-hidden size={18} /> Homepage
           </a>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> नयाँ विज्ञापन
+            <Plus aria-hidden size={18} /> New ad
           </button>
         </div>
       </header>
 
       {ads.length === 0 ? (
         <div className="admin-card admin-empty">
-          <p>अहिले कुनै विज्ञापन छैन। थपिएको विज्ञापन गृहपृष्ठको हिरोमा देखिन्छ।</p>
+          <p>No ads yet. Active ads appear in the homepage hero.</p>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> पहिलो विज्ञापन थप्नुहोस्
+            <Plus aria-hidden size={18} /> Add first ad
           </button>
         </div>
       ) : (
@@ -263,15 +263,15 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
               </div>
               <div className="notice-row__text ad-row__text">
                 <h2>{ad.title}</h2>
-                <p>{ad.alt || ad.href || "थप विवरण छैन"}</p>
+                <p>{ad.alt || ad.href || "No description"}</p>
                 <div className="ad-row__meta">
-                  <span className="admin-badge">{ad.slot === 2 ? "२ · सिद्धान्तहरू माथि" : "१ · शीर्षकमुनि"}</span>
+                  <span className="admin-badge">{ad.slot === 2 ? "2 · Above principles" : "1 · Below heading"}</span>
                   <span className={`ad-status ${ad.active ? "ad-status--on" : "ad-status--off"}`}>
                     {ad.active ? <CircleCheck aria-hidden size={15} /> : <CircleDashed aria-hidden size={15} />}
-                    {ad.active ? "सक्रिय" : "निष्क्रिय"}
+                    {ad.active ? "Active" : "Inactive"}
                   </span>
-                  <span className="admin-badge">{ad.mediaType === "video" ? "भिडियो" : "चित्र"}</span>
-                  {ad.href ? <span className="admin-badge">लिङ्क</span> : null}
+                  <span className="admin-badge">{ad.mediaType === "video" ? "Video" : "Image"}</span>
+                  {ad.href ? <span className="admin-badge">Link</span> : null}
                 </div>
               </div>
               <div className="ad-row__actions">
@@ -282,13 +282,13 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
                   onClick={() => run(() => setAdActive(ad.id, !ad.active))}
                   type="button"
                 >
-                  {ad.active ? "निष्क्रिय गर्नुहोस्" : "सक्रिय गर्नुहोस्"}
+                  {ad.active ? "Deactivate" : "Activate"}
                 </button>
                 <button className="btn btn--tint btn--sm" onClick={() => setEditing(ad)} type="button">
-                  <Pencil aria-hidden size={16} /> सम्पादन
+                  <Pencil aria-hidden size={16} /> Edit
                 </button>
                 <button className="btn btn--danger-soft btn--sm" onClick={() => setDeleting(ad)} type="button">
-                  <Trash2 aria-hidden size={16} /> हटाउनुहोस्
+                  <Trash2 aria-hidden size={16} /> Delete
                 </button>
               </div>
             </li>
@@ -297,10 +297,10 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
       )}
 
       <AdminDialog
-        description="चित्र वा भिडियो राख्नुहोस्; ऐच्छिक रूपमा क्लिक लिङ्क पनि।"
+        description="Upload an image or video and optionally add a link."
         onClose={() => setEditing(null)}
         open={editing !== null}
-        title={editing === "new" ? "नयाँ विज्ञापन" : "विज्ञापन सम्पादन"}
+        title={editing === "new" ? "New ad" : "Edit ad"}
         wide
       >
         <AdForm
@@ -316,13 +316,13 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
       </AdminDialog>
 
       <ConfirmDialog
-        confirmLabel="हटाउनुहोस्"
-        message={deleting ? `"${deleting.title}" विज्ञापन र यसको फाइल हटाइनेछ। यो फिर्ता गर्न सकिँदैन।` : ""}
+        confirmLabel="Delete"
+        message={deleting ? `The ad “${deleting.title}” and its file will be permanently deleted.` : ""}
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && run(() => deleteAd(deleting.id), () => setDeleting(null))}
         open={deleting !== null}
         pending={pending}
-        title="विज्ञापन हटाउने?"
+        title="Delete ad?"
       />
 
       <StatusToast onDismiss={() => setStatus(null)} status={status} />

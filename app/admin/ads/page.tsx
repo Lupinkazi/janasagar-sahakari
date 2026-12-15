@@ -5,7 +5,7 @@ import { Pagination } from "@/app/Pagination";
 import { pageWindow, type PageQuery, getActiveAd, listAds } from "@/lib/server/content";
 import { AdsManager } from "./AdsManager";
 
-export const metadata: Metadata = { title: "विज्ञापन" };
+export const metadata: Metadata = { title: "Ads" };
 
 async function Ads({ searchParams }: PageQuery) {
   await requireAdmin();
@@ -13,7 +13,7 @@ async function Ads({ searchParams }: PageQuery) {
   const activeSlots = (await Promise.all([getActiveAd(1), getActiveAd(2)])).flatMap(ad => ad ? [ad.slot] : []);
   return <>
     <AdsManager activeSlots={activeSlots} ads={await listAds(window.offset)} />
-    <Pagination {...window} />
+    <Pagination english {...window} />
   </>;
 }
 

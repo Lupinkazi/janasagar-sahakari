@@ -1,28 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FunnelChart, type FunnelStage } from "./FunnelChart";
+import { featuredPlans } from "./site-data";
 import { useSavingsPlan } from "./SavingsPlan";
+import { displayRate, type PublishedRate } from "@/lib/content/rates";
 
-const rawStages = [
-  { label: "१. ज्येष्ठ नागरिक बचत",                 rate: 7,   displayValue: "५–७%"    },
-  { label: "२. बाल भविष्य बचत",                      rate: 6,   displayValue: "४.५०–६%" },
-  { label: "३. बाल बचत",                             rate: 6,   displayValue: "४.५०–६%" },
-  { label: "४. जनसागर विशेष बचत",                    rate: 4,   displayValue: "२.२५–४%" },
-  { label: "५. शेयर सदस्य नियमित बचत",               rate: 6,   displayValue: "३.५०–६%" },
-  { label: "६. जनसागर सामाजिक उत्तरदायित्व कोष",     rate: 4,   displayValue: "३–४%"   },
-  { label: "७. कर्मचारी बचत",                        rate: 4,   displayValue: "२–४%"   },
-  { label: "८. व्यवसाय बचत",                         rate: 3,   displayValue: "१–३%"   },
-  { label: "९. साधारण बचत",                          rate: 6,   displayValue: "२–६%"   },
-  { label: "१०. खुत्रुके बचत",                       rate: 4,   displayValue: "३–४%"   },
-  { label: "११. क्रमिक बचत",                         rate: 6.5, displayValue: "४–६.५%" },
-  { label: "१२. नियमित क्रमिक बचत (दैनिक, मासिक)",   rate: 10,  displayValue: "६–१०%"  },
-  { label: "१३. आवधिक बचत ६ महिने",                  rate: 7,   displayValue: "७–५%"   },
-  { label: "१४. आवधिक बचत १ वर्ष",                   rate: 9.5, displayValue: "५–९.५%" },
-  { label: "१५. आवधिक बचत २ वर्ष",                   rate: 10,  displayValue: "५–१०%"  },
-  { label: "१६. आवधिक बचत ३ वर्ष वा सो भन्दा बढी",   rate: 12,  displayValue: "५–१२%"  },
-] as const;
+// Fixed design weights keep both funnels aligned when interest rates change.
+const weights = [7, 6, 6, 4, 6, 4, 4, 3, 6, 4, 6.5, 10, 7, 9.5, 10, 12];
 
 const bgFiles = [
   "ज्येष्ठ नागरिक बचत",
@@ -45,39 +31,24 @@ const bgFiles = [
 
 type SchemeStage = FunnelStage & { image: string };
 
-const savingsStages: SchemeStage[] = rawStages.map((s, i) => ({
-  label: s.label,
-  displayValue: s.displayValue,
-  value: 60 + (40 * s.rate) / 12,
-  image: bgFiles[i],
-}));
-
-const rawLoanStages = [
-  { label: "१. कृषि तथा पशुपालन कर्जा", rate: 11.5, displayValue: "११.५%", image: "कृषि तथा पशुपालन कर्जा" },
-  { label: "२. नवउद्यमी कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "नवउद्यमी कर्जा" },
-  { label: "३. साना व्यवसायिक कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "साना व्यवसायिक कर्जा" },
-  { label: "४. घरजग्गा कर्जा", rate: 11.25, displayValue: "११.२५%", image: "घरजग्गा कर्जा" },
-  { label: "५. स्वास्थ्योपचार सापटी कर्जा", rate: 11.25, displayValue: "११.२५%", image: "स्वास्थ्योपचार सापटी कर्जा" },
-  { label: "६. शैक्षिक कर्जा", rate: 13.25, displayValue: "१३.२५%", image: "शैक्षिक कर्जा" },
-  { label: "७. सवारी साधन खरिद कर्जा", rate: 11.25, displayValue: "११.२५%", image: "सवारी साधन खरिद कर्जा" },
-  { label: "८. व्यवसायिक कर्जा", rate: 12.5, displayValue: "१२.५%", image: "व्यवसायिक कर्जा" },
-  { label: "९. दैनिक बचत कर्जा", rate: 12.5, displayValue: "१२.५%", image: "दैनिक बचत कर्जा" },
-  { label: "१०. कर्मचारी सहुलियत कर्जा", rate: 11.5, displayValue: "११.५%", image: "कर्मचारी सहुलियत कर्जा" },
-  { label: "११. व्यक्तिगत जमानत कर्जा", rate: 12.5, displayValue: "१२.५%", image: "व्यक्तिगत जमानत कर्जा" },
-  { label: "१२. सामूहिक जमानी कर्जा", rate: 13.5, displayValue: "१३.५%", image: "सामूहिक जमानी कर्जा" },
-  { label: "१३. अल्पकालीन कर्जा", rate: 13.5, displayValue: "१३.५%", image: "अल्पकालीन कर्जा" },
-  { label: "१४. शेयर धितो कर्जा", rate: 11.25, displayValue: "११.२५%", image: "शेयर धितो कर्जा" },
-  { label: "१५. महिला उद्यमी कर्जा", rate: 13.5, displayValue: "१३.५%", image: "महिला उद्यमी कर्जा" },
-  // The formula has no fixed numeric value; use the median fixed rate only for chart geometry.
-  { label: "१६. आवधिक बचत धितो कर्जा", rate: 12.5, displayValue: "बचतको ब्याजदर + ३%", image: "आवधिक बचत धितो कर्जा" },
-] as const;
-
-const loanStages: SchemeStage[] = rawLoanStages.map((stage) => ({
-  label: stage.label,
-  displayValue: stage.displayValue,
-  value: 60 + (40 * stage.rate) / 13.5,
-  image: encodeURI(`/karja/${stage.image}.webp`),
-}));
+const loanImages = [
+  "कृषि तथा पशुपालन कर्जा",
+  "नवउद्यमी कर्जा",
+  "साना व्यवसायिक कर्जा",
+  "घरजग्गा कर्जा",
+  "स्वास्थ्योपचार सापटी कर्जा",
+  "शैक्षिक कर्जा",
+  "सवारी साधन खरिद कर्जा",
+  "व्यवसायिक कर्जा",
+  "दैनिक बचत कर्जा",
+  "कर्मचारी सहुलियत कर्जा",
+  "व्यक्तिगत जमानत कर्जा",
+  "सामूहिक जमानी कर्जा",
+  "अल्पकालीन कर्जा",
+  "शेयर धितो कर्जा",
+  "महिला उद्यमी कर्जा",
+  "आवधिक बचत धितो कर्जा",
+].map((name) => encodeURI(`/karja/${name}.webp`));
 
 const GAP = 4;
 const COMPACT_QUERY = "(width < 64rem)";
@@ -104,7 +75,7 @@ function topVisibleRow(scrollEl: HTMLElement, rows: HTMLElement[]): number {
   return best;
 }
 
-export function SavingsFunnel() {
+export function SavingsFunnel({ rates }: { rates: PublishedRate[] }) {
   const reduceMotion = useReducedMotion();
 
   /** Wraps the FunnelChart on both mobile + desktop — always in the DOM. */
@@ -114,9 +85,16 @@ export function SavingsFunnel() {
 
   const compactRef = useRef(false);
   const [hovered, setHovered] = useState<number | null>(null);
-  const { plan } = useSavingsPlan();
+  const { plan, setPlan } = useSavingsPlan();
 
-  const stages = plan === "savings" ? savingsStages : loanStages;
+  const stages = useMemo<SchemeStage[]>(() => rates
+    .filter((item) => item.kind === plan)
+    .map((item, index) => ({
+      label: item.label,
+      displayValue: displayRate(item.id, item.rate),
+      value: 60 + (40 * weights[index]) / 12,
+      image: (plan === "savings" ? bgFiles : loanImages)[index],
+    })), [plan, rates]);
   const active = hovered !== null ? stages[hovered] ?? null : null;
   const geo    = hovered !== null ? connectorGeometry(stages, hovered) : null;
 
@@ -129,6 +107,34 @@ export function SavingsFunnel() {
     setHovered(compactRef.current ? 0 : null);
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [plan]);
+
+  useEffect(() => {
+    let frame = 0;
+    function openFeaturedPlan() {
+      cancelAnimationFrame(frame);
+      const item = featuredPlans.find(({ id }) => location.hash === "#" + id);
+      if (!item) return;
+      setPlan(item.plan);
+      // The chart measures its container before it mounts the interactive rows.
+      let attempts = 0;
+      frame = requestAnimationFrame(function focusPlan() {
+        const rows = document.querySelectorAll<HTMLElement>(`.savings-funnel[data-plan="${item.plan}"] [role="button"]`);
+        const row = Array.from(rows).filter((el) => el.offsetWidth)[item.index];
+        if (!row) {
+          if (++attempts < 60) frame = requestAnimationFrame(focusPlan);
+          return;
+        }
+        row.focus({ preventScroll: true });
+        row.scrollIntoView({ block: compactRef.current ? "start" : "center", behavior: "instant" });
+      });
+    }
+    openFeaturedPlan();
+    window.addEventListener("hashchange", openFeaturedPlan);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openFeaturedPlan);
+    };
+  }, [setPlan]);
 
   useLayoutEffect(() => {
     const chartWrap = chartWrapRef.current;

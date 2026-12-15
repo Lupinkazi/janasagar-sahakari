@@ -5,10 +5,10 @@ import { useState, useTransition, type FormEvent } from "react";
 import type { Notice } from "@/lib/server/content";
 import { deleteNotice, moveNotice, saveNotice } from "../actions";
 import { prepareNoticeImage } from "../image-tools";
-import { NOTICE_LIMITS as L, toNepaliDigits } from "../limits";
+import { NOTICE_LIMITS as L } from "../limits";
 import { AdminDialog, ConfirmDialog, ImagePicker, StatusToast, useStatus } from "../ui";
 
-const FAILED = "परिवर्तन सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।";
+const FAILED = "Could not save changes. Please try again.";
 
 function NoticeForm({
   notice,
@@ -45,7 +45,7 @@ function NoticeForm({
       {notice ? <input name="id" type="hidden" value={notice.id} /> : null}
       <div className="admin-field">
         <label htmlFor="notice-title">
-          शीर्षक<b aria-hidden="true"> *</b>
+          Title<b aria-hidden="true"> *</b>
         </label>
         <input
           data-autofocus
@@ -59,7 +59,7 @@ function NoticeForm({
       </div>
       <div className="admin-field">
         <label htmlFor="notice-summary">
-          छोटो विवरण<b aria-hidden="true"> *</b>
+          Summary<b aria-hidden="true"> *</b>
         </label>
         <textarea
           aria-describedby="notice-summary-hint"
@@ -71,11 +71,11 @@ function NoticeForm({
           rows={3}
         />
         <p className="admin-hint" id="notice-summary-hint">
-          गृहपृष्ठको स्लाइडरमा देखिन्छ। सूचना पृष्ठमा यसपछि थप विवरण जोडिन्छ।
+          Shown in the homepage slideshow and before the full text on the notices page.
         </p>
       </div>
       <div className="admin-field">
-        <label htmlFor="notice-body">थप विवरण</label>
+        <label htmlFor="notice-body">Additional details</label>
         <textarea
           aria-describedby="notice-body-hint"
           defaultValue={notice?.body}
@@ -85,11 +85,11 @@ function NoticeForm({
           rows={5}
         />
         <p className="admin-hint" id="notice-body-hint">
-          सूचना पृष्ठमा मात्र देखिन्छ (ऐच्छिक)।
+          Only shown on the notices page (optional).
         </p>
       </div>
       <div className="admin-field">
-        <label htmlFor="notice-details">मुख्य बुँदाहरू</label>
+        <label htmlFor="notice-details">Key points</label>
         <textarea
           aria-describedby="notice-details-hint"
           defaultValue={notice?.details.join("\n")}
@@ -98,14 +98,14 @@ function NoticeForm({
           rows={4}
         />
         <p className="admin-hint" id="notice-details-hint">
-          प्रत्येक बुँदा नयाँ लाइनमा लेख्नुहोस् (बढीमा {toNepaliDigits(L.detailsMaxLines)})। &ldquo;थप हेर्नुहोस्&rdquo; थिच्दा देखिन्छ।
+          Enter one point per line (up to {String(L.detailsMaxLines)}). Shown when visitors select &ldquo;Read more&rdquo;.
         </p>
       </div>
       <ImagePicker
         currentSrc={notice?.image}
-        hint={notice ? "नयाँ फोटो छानेमा पुरानो फोटो बदलिन्छ। फोटो स्वतः सानो बनाइन्छ।" : "४:३ अनुपातको फोटो राम्रो देखिन्छ। फोटो स्वतः सानो बनाइन्छ।"}
+        hint={notice ? "Choose a new photo to replace the current one. It will be resized automatically." : "A 4:3 photo works best. Photos are resized automatically."}
         id="notice-image"
-        label="फोटो"
+        label="Photo"
         onChange={setImage}
         required={!notice}
       />
@@ -114,10 +114,10 @@ function NoticeForm({
       </p>
       <div className="admin-dialog__actions">
         <button className="btn btn--outline" onClick={onCancel} type="button">
-          रद्द गर्नुहोस्
+          Cancel
         </button>
         <button className="btn btn--primary" disabled={pending} type="submit">
-          {pending ? "सुरक्षित गर्दै…" : notice ? "परिवर्तन सुरक्षित गर्नुहोस्" : "सूचना थप्नुहोस्"}
+          {pending ? "Saving…" : notice ? "Save changes" : "Add notice"}
         </button>
       </div>
     </form>
@@ -146,25 +146,25 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
     <>
       <header className="admin-page-header">
         <div>
-          <p className="eyebrow">सामग्री</p>
-          <h1>सूचना / स्लाइडर</h1>
-          <p>यहाँका सूचनाहरू गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा मात्र, यही क्रममा देखिन्छन्। गृहपृष्ठको ‘सहकारीका सिद्धान्तहरू’ प्यानलमा असर पर्दैन।</p>
+          <p className="eyebrow">Content</p>
+          <h1>Notices & slideshow</h1>
+          <p>Notices appear in this order in the homepage slideshow and on the notices page. The cooperative principles section is separate.</p>
         </div>
         <div className="admin-page-header__actions">
           <a className="btn btn--outline" href="/notices" rel="noopener" target="_blank">
-            <ExternalLink aria-hidden size={18} /> सूचना पृष्ठ
+            <ExternalLink aria-hidden size={18} /> View notices
           </a>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> नयाँ सूचना
+            <Plus aria-hidden size={18} /> New notice
           </button>
         </div>
       </header>
 
       {notices.length === 0 ? (
         <div className="admin-card admin-empty">
-          <p>अहिले कुनै सूचना छैन। गृहपृष्ठमा स्लाइडर देखिँदैन।</p>
+          <p>No notices yet. The homepage slideshow is hidden.</p>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> पहिलो सूचना थप्नुहोस्
+            <Plus aria-hidden size={18} /> Add first notice
           </button>
         </div>
       ) : (
@@ -172,7 +172,7 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
           {notices.map((n, i) => (
             <li className="admin-card notice-row" key={n.id}>
               <span className="notice-row__order" aria-hidden="true">
-                {toNepaliDigits(i + 1)}
+                {String(i + 1)}
               </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt="" className="notice-row__image" loading="lazy" src={n.image} />
@@ -180,13 +180,13 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
                 <h2>{n.title}</h2>
                 <p>{n.summary}</p>
                 {n.details.length ? (
-                  <span className="admin-badge">{toNepaliDigits(n.details.length)} बुँदा</span>
+                  <span className="admin-badge">{n.details.length} {n.details.length === 1 ? "point" : "points"}</span>
                 ) : null}
               </div>
               <div className="notice-row__actions">
                 <div className="notice-row__order-buttons">
                   <button
-                    aria-label={`"${n.title}" माथि सार्नुहोस्`}
+                    aria-label={`"${n.title}" Move up`}
                     className="icon-btn"
                     disabled={pending || (page === 1 && i === 0)}
                     onClick={() => run(() => moveNotice(n.id, "up"))}
@@ -195,7 +195,7 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
                     <ArrowUp aria-hidden size={18} />
                   </button>
                   <button
-                    aria-label={`"${n.title}" तल सार्नुहोस्`}
+                    aria-label={`"${n.title}" Move down`}
                     className="icon-btn"
                     disabled={pending || (page === pages && i === notices.length - 1)}
                     onClick={() => run(() => moveNotice(n.id, "down"))}
@@ -205,10 +205,10 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
                   </button>
                 </div>
                 <button className="btn btn--tint btn--sm" onClick={() => setEditing(n)} type="button">
-                  <Pencil aria-hidden size={16} /> सम्पादन
+                  <Pencil aria-hidden size={16} /> Edit
                 </button>
                 <button className="btn btn--danger-soft btn--sm" onClick={() => setDeleting(n)} type="button">
-                  <Trash2 aria-hidden size={16} /> हटाउनुहोस्
+                  <Trash2 aria-hidden size={16} /> Delete
                 </button>
               </div>
             </li>
@@ -219,7 +219,7 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
       <AdminDialog
         onClose={() => setEditing(null)}
         open={editing !== null}
-        title={editing === "new" ? "नयाँ सूचना" : "सूचना सम्पादन"}
+        title={editing === "new" ? "New notice" : "Edit notice"}
         wide
       >
         <NoticeForm
@@ -233,13 +233,13 @@ export function NoticesManager({ notices, page, pages }: { page: number; pages: 
       </AdminDialog>
 
       <ConfirmDialog
-        confirmLabel="हटाउनुहोस्"
-        message={deleting ? `"${deleting.title}" गृहपृष्ठ र सूचना पृष्ठबाट हटाइनेछ। यो फिर्ता गर्न सकिँदैन।` : ""}
+        confirmLabel="Delete"
+        message={deleting ? `The notice “${deleting.title}” will be permanently removed from the homepage and notices page.` : ""}
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && run(() => deleteNotice(deleting.id), () => setDeleting(null))}
         open={deleting !== null}
         pending={pending}
-        title="सूचना हटाउने?"
+        title="Delete notice?"
       />
 
       <StatusToast onDismiss={() => setStatus(null)} status={status} />

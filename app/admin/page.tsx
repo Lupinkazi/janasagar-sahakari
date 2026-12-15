@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Images, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
+import { ArrowRight, Percent, Images, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
 import { Suspense } from "react";
 import { GALLERY_CATEGORIES } from "@/lib/content/gallery-categories";
+import { ratePlans } from "@/lib/content/rates";
 import { requireAdmin } from "@/lib/server/auth";
 import { getEnv } from "@/lib/server/env";
-import { toNepaliDigits } from "./limits";
 
-export const metadata: Metadata = { title: "ड्यासबोर्ड" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 async function Overview() {
   await requireAdmin();
@@ -22,35 +22,35 @@ async function Overview() {
     <>
       {/* Skip link for keyboard accessibility */}
       <a href="#main-dashboard-content" className="skip-link">
-        मुख्य सामग्रीमा जानुहोस्
+        Skip to main content
       </a>
 
       <header className="admin-page-header" id="main-dashboard-content">
         <div>
-          <p className="eyebrow">प्रशासक प्यानल</p>
-          <h1>स्वागत छ</h1>
-          <p>यहाँबाट गरिएका परिवर्तनहरू वेबसाइटमा तुरुन्तै देखिन्छन्।</p>
+          <p className="eyebrow">Admin panel</p>
+          <h1>Welcome</h1>
+          <p>Changes you make here appear immediately on the website.</p>
         </div>
       </header>
-      <div className="admin-stats" role="region" aria-label="ड्यासबोर्ड तथ्याङ्क">
+      <div className="admin-stats" role="region" aria-label="Dashboard statistics">
         <article className="admin-card admin-stat">
           <header>
             <span className="admin-stat__icon" aria-hidden="true">
               <Megaphone size={22} />
             </span>
           </header>
-          <h2 id="stat-notices">सूचना / स्लाइडर</h2>
+          <h2 id="stat-notices">Notices & slideshow</h2>
           <p className="admin-stat__value">
-            <span className="sr-only">सूचना र स्लाइडर: </span>
-            {toNepaliDigits(notices)}
+            <span className="sr-only">Notices and slideshow: </span>
+            {String(notices)}
           </p>
-          <p className="admin-hint">गृहपृष्ठको स्लाइडर र सूचना पृष्ठमा देखिन्छ।</p>
+          <p className="admin-hint">Shown in the homepage slideshow and on the notices page.</p>
           <Link 
             className="btn btn--tint" 
             href="/admin/notices"
-            aria-label="व्यवस्थापन गर्नुहोस् - सूचना व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="Manage notices"
           >
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
+            Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>
         <article className="admin-card admin-stat">
@@ -59,25 +59,25 @@ async function Overview() {
               <Images size={22} />
             </span>
           </header>
-          <h2 id="stat-gallery">ग्यालरी फोटो</h2>
+          <h2 id="stat-gallery">Gallery photos</h2>
           <p className="admin-stat__value">
-            <span className="sr-only">ग्यालरी फोटो: </span>
-            {toNepaliDigits(Object.values(photos).reduce((a, b) => a + b, 0))}
+            <span className="sr-only">Gallery photos: </span>
+            {String(Object.values(photos).reduce((a, b) => a + b, 0))}
           </p>
-          <ul className="admin-stat__list" aria-label="वर्गहरू अनुसार फोटो">
+          <ul className="admin-stat__list" aria-label="Photos by category">
             {GALLERY_CATEGORIES.map((c) => (
               <li key={c.slug}>
-                <span>{c.label}</span>
-                <b>{toNepaliDigits(photos[c.slug] ?? 0)}</b>
+                <span>{c.adminLabel}</span>
+                <b>{String(photos[c.slug] ?? 0)}</b>
               </li>
             ))}
           </ul>
           <Link 
             className="btn btn--tint" 
             href="/admin/gallery"
-            aria-label="व्यवस्थापन गर्नुहोस् - ग्यालरी व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="Manage gallery"
           >
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
+            Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>
         <article className="admin-card admin-stat">
@@ -86,18 +86,18 @@ async function Overview() {
               <MessageSquareQuote size={22} />
             </span>
           </header>
-          <h2 id="stat-testimonials">अभिव्यक्ति</h2>
+          <h2 id="stat-testimonials">Testimonials</h2>
           <p className="admin-stat__value">
-            <span className="sr-only">अभिव्यक्ति: </span>
-            {toNepaliDigits(testimonials)}
+            <span className="sr-only">Testimonials: </span>
+            {String(testimonials)}
           </p>
-          <p className="admin-hint">अभिव्यक्ति पृष्ठमा देखिन्छ।</p>
+          <p className="admin-hint">Shown on the testimonials page.</p>
           <Link 
             className="btn btn--tint" 
             href="/admin/testimonials"
-            aria-label="व्यवस्थापन गर्नुहोस् - अभिव्यक्ति व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="Manage testimonials"
           >
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
+            Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>
         <article className="admin-card admin-stat">
@@ -106,22 +106,33 @@ async function Overview() {
               <RectangleHorizontal size={22} />
             </span>
           </header>
-          <h2 id="stat-ads">विज्ञापन</h2>
+          <h2 id="stat-ads">Ads</h2>
           <p className="admin-stat__value">
-            <span className="sr-only">विज्ञापन: </span>
-            {toNepaliDigits(activeAds)}
+            <span className="sr-only">Ads: </span>
+            {String(activeAds)}
           </p>
           <p className="admin-hint">
             {activeAds
-              ? "गृहपृष्ठको हिरो सेक्सनमा सक्रिय विज्ञापन देखिन्छ।"
-              : "अहिले कुनै सक्रिय विज्ञापन छैन।"}
+              ? "Active ads appear in the homepage hero."
+              : "No active ads."}
           </p>
           <Link 
             className="btn btn--tint" 
             href="/admin/ads"
-            aria-label="व्यवस्थापन गर्नुहोस् - विज्ञापन व्यवस्थापन पृष्ठमा जानुहोस्"
+            aria-label="Manage ads"
           >
-            व्यवस्थापन गर्नुहोस् <ArrowRight aria-hidden="true" size={18} />
+            Manage <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </article>
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon" aria-hidden="true"><Percent size={22} /></span>
+          </header>
+          <h2>Interest rates</h2>
+          <p className="admin-stat__value">{ratePlans.length}</p>
+          <p className="admin-hint">Savings and loan plans</p>
+          <Link className="btn btn--tint" href="/admin/rates" aria-label="Manage interest rates">
+            Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>
       </div>
@@ -134,10 +145,10 @@ export default function AdminHome() {
     <Suspense 
       fallback={
         <div className="admin-stats">
-          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
-          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
-          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
-          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="लोड हुँदैछ..." />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="Loading…" />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="Loading…" />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="Loading…" />
+          <div className="admin-card content-skeleton admin-skeleton" role="status" aria-label="Loading…" />
         </div>
       }
     >

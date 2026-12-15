@@ -104,6 +104,23 @@ After that, deploy with:
 npm run deploy
 ```
 
+## Updating savings and loan rates
+
+Before the first production edit, run `npm run db:migrate:remote` from the
+project root with the correct Cloudflare account. Migration 0007 adds the
+rate overrides table without changing existing rates. Deploy the matching
+Worker through the connected main-branch build or `npm run deploy`, not both.
+
+1. Sign in and open **Interest rates** at `/admin/rates`.
+2. Select **Savings** or **Loans**. Match the plan against its Nepali label.
+3. Enter a number such as `11.25` or a savings range such as `4.50-6`.
+   For the fixed deposit-backed loan, enter only the added margin.
+4. Click **Save** on the edited row and check **Published**. Refresh
+   `/savings` and select the plan to verify its public rate. No rebuild is needed.
+
+Each save updates one plan. If another editor changed that same plan, reload
+and check their rate before retrying. To undo an edit, save the previous value.
+
 ## Updating photos
 
 Original photos live in `public/ग्यालरी` (gallery) and `public/सज्चालक` (committee members).

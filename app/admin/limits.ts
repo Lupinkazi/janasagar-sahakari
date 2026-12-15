@@ -22,7 +22,6 @@ export const AD_LIMITS = {
 /** Mirrors MAX_VIDEO_BYTES in lib/server/media.ts, shown in the admin form. */
 export const AD_MEDIA_MAX_MB = 20;
 
-export const toNepaliDigits = (n: number) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
 
 // Sizes the browser resizes uploads to before sending them.
 export const IMAGE_SIZES = {

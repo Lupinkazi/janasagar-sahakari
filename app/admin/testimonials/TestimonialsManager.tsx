@@ -5,10 +5,10 @@ import { useState, useTransition, type FormEvent } from "react";
 import type { Testimonial } from "@/lib/server/content";
 import { deleteTestimonial, moveTestimonial, saveTestimonial } from "../actions";
 import { prepareTestimonialImage } from "../image-tools";
-import { TESTIMONIAL_LIMITS as L, toNepaliDigits } from "../limits";
+import { TESTIMONIAL_LIMITS as L } from "../limits";
 import { AdminDialog, ConfirmDialog, ImagePicker, StatusToast, useStatus } from "../ui";
 
-const FAILED = "परिवर्तन सुरक्षित गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।";
+const FAILED = "Could not save changes. Please try again.";
 
 function TestimonialForm({
   testimonial,
@@ -45,7 +45,7 @@ function TestimonialForm({
       {testimonial ? <input name="id" type="hidden" value={testimonial.id} /> : null}
       <div className="admin-field">
         <label htmlFor="testimonial-name">
-          नाम<b aria-hidden="true"> *</b>
+          Name<b aria-hidden="true"> *</b>
         </label>
         <input
           autoComplete="off"
@@ -59,7 +59,7 @@ function TestimonialForm({
         />
       </div>
       <div className="admin-field">
-        <label htmlFor="testimonial-role">पद / परिचय</label>
+        <label htmlFor="testimonial-role">Role or introduction</label>
         <input
           aria-describedby="testimonial-role-hint"
           autoComplete="off"
@@ -70,12 +70,12 @@ function TestimonialForm({
           type="text"
         />
         <p className="admin-hint" id="testimonial-role-hint">
-          जस्तै: अध्यक्ष, सञ्चालक समिति (ऐच्छिक)। नामपछि देखिन्छ।
+          For example, Board Chair (optional). Appears after the name.
         </p>
       </div>
       <div className="admin-field">
         <label htmlFor="testimonial-quote">
-          अभिव्यक्ति<b aria-hidden="true"> *</b>
+          Testimonial<b aria-hidden="true"> *</b>
         </label>
         <textarea
           aria-describedby="testimonial-quote-hint"
@@ -87,18 +87,18 @@ function TestimonialForm({
           rows={5}
         />
         <p className="admin-hint" id="testimonial-quote-hint">
-          बढीमा {toNepaliDigits(L.quoteMax)} अक्षर। दुई–तीन वाक्य राम्रो देखिन्छ।
+          Up to {String(L.quoteMax)} characters. Two or three sentences work best.
         </p>
       </div>
       <ImagePicker
         currentSrc={testimonial?.image}
         hint={
           testimonial
-            ? "नयाँ फोटो छानेमा पुरानो फोटो बदलिन्छ। फोटो वर्गाकारमा काटिन्छ।"
-            : "अनुहार देखिने फोटो छान्नुहोस्। फोटो स्वतः वर्गाकारमा काटिन्छ।"
+            ? "Choose a new photo to replace the current one. It will be cropped to a square."
+            : "Choose a clear portrait. It will be cropped to a square."
         }
         id="testimonial-image"
-        label="फोटो"
+        label="Photo"
         onChange={setImage}
         required={!testimonial}
       />
@@ -107,10 +107,10 @@ function TestimonialForm({
       </p>
       <div className="admin-dialog__actions">
         <button className="btn btn--outline" onClick={onCancel} type="button">
-          रद्द गर्नुहोस्
+          Cancel
         </button>
         <button className="btn btn--primary" disabled={pending} type="submit">
-          {pending ? "सुरक्षित गर्दै…" : testimonial ? "परिवर्तन सुरक्षित गर्नुहोस्" : "अभिव्यक्ति थप्नुहोस्"}
+          {pending ? "Saving…" : testimonial ? "Save changes" : "Add testimonial"}
         </button>
       </div>
     </form>
@@ -139,25 +139,25 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
     <>
       <header className="admin-page-header">
         <div>
-          <p className="eyebrow">सामग्री</p>
-          <h1>अभिव्यक्ति</h1>
-          <p>यहाँका अभिव्यक्तिहरू वेबसाइटको अभिव्यक्ति पृष्ठमा यही क्रममा देखिन्छन्।</p>
+          <p className="eyebrow">Content</p>
+          <h1>Testimonials</h1>
+          <p>Testimonials appear in this order on the testimonials page.</p>
         </div>
         <div className="admin-page-header__actions">
           <a className="btn btn--outline" href="/suggestions" rel="noopener" target="_blank">
-            <ExternalLink aria-hidden size={18} /> अभिव्यक्ति पृष्ठ
+            <ExternalLink aria-hidden size={18} /> View testimonials
           </a>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> नयाँ अभिव्यक्ति
+            <Plus aria-hidden size={18} /> New testimonial
           </button>
         </div>
       </header>
 
       {testimonials.length === 0 ? (
         <div className="admin-card admin-empty">
-          <p>अहिले कुनै अभिव्यक्ति छैन।</p>
+          <p>No testimonials yet.</p>
           <button className="btn btn--primary" onClick={() => setEditing("new")} type="button">
-            <Plus aria-hidden size={18} /> पहिलो अभिव्यक्ति थप्नुहोस्
+            <Plus aria-hidden size={18} /> Add first testimonial
           </button>
         </div>
       ) : (
@@ -165,7 +165,7 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
           {testimonials.map((t, i) => (
             <li className="admin-card notice-row testimonial-row" key={t.id}>
               <span className="notice-row__order" aria-hidden="true">
-                {toNepaliDigits(i + 1)}
+                {String(i + 1)}
               </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img alt="" className="testimonial-row__image" loading="lazy" src={t.image} />
@@ -177,7 +177,7 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
               <div className="notice-row__actions">
                 <div className="notice-row__order-buttons">
                   <button
-                    aria-label={`${t.name} माथि सार्नुहोस्`}
+                    aria-label={`${t.name} Move up`}
                     className="icon-btn"
                     disabled={pending || (page === 1 && i === 0)}
                     onClick={() => run(() => moveTestimonial(t.id, "up"))}
@@ -186,7 +186,7 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
                     <ArrowUp aria-hidden size={18} />
                   </button>
                   <button
-                    aria-label={`${t.name} तल सार्नुहोस्`}
+                    aria-label={`${t.name} Move down`}
                     className="icon-btn"
                     disabled={pending || (page === pages && i === testimonials.length - 1)}
                     onClick={() => run(() => moveTestimonial(t.id, "down"))}
@@ -196,10 +196,10 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
                   </button>
                 </div>
                 <button className="btn btn--tint btn--sm" onClick={() => setEditing(t)} type="button">
-                  <Pencil aria-hidden size={16} /> सम्पादन
+                  <Pencil aria-hidden size={16} /> Edit
                 </button>
                 <button className="btn btn--danger-soft btn--sm" onClick={() => setDeleting(t)} type="button">
-                  <Trash2 aria-hidden size={16} /> हटाउनुहोस्
+                  <Trash2 aria-hidden size={16} /> Delete
                 </button>
               </div>
             </li>
@@ -210,7 +210,7 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
       <AdminDialog
         onClose={() => setEditing(null)}
         open={editing !== null}
-        title={editing === "new" ? "नयाँ अभिव्यक्ति" : "अभिव्यक्ति सम्पादन"}
+        title={editing === "new" ? "New testimonial" : "Edit testimonial"}
         wide
       >
         <TestimonialForm
@@ -224,13 +224,13 @@ export function TestimonialsManager({ testimonials, page, pages }: { page: numbe
       </AdminDialog>
 
       <ConfirmDialog
-        confirmLabel="हटाउनुहोस्"
-        message={deleting ? `${deleting.name}को अभिव्यक्ति वेबसाइटबाट हटाइनेछ। यो फिर्ता गर्न सकिँदैन।` : ""}
+        confirmLabel="Delete"
+        message={deleting ? `${deleting.name}’s testimonial will be permanently removed from the website.` : ""}
         onClose={() => setDeleting(null)}
         onConfirm={() => deleting && run(() => deleteTestimonial(deleting.id), () => setDeleting(null))}
         open={deleting !== null}
         pending={pending}
-        title="अभिव्यक्ति हटाउने?"
+        title="Delete testimonial?"
       />
 
       <StatusToast onDismiss={() => setStatus(null)} status={status} />

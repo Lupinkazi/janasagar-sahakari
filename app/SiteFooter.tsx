@@ -2,7 +2,7 @@ import Image from "next/image";
 import { navigationPrefetch } from "./navigation-prefetch";
 import Link from "next/link";
 import { officeAddress, officeEmail, officePhones } from "./contact/details";
-import { getPage, navPages, orgName, socialLinks } from "./site-data";
+import { featuredPlans, getPage, navPages, orgName, socialLinks } from "./site-data";
 
 const savings = getPage("savings");
 const management = getPage("management");
@@ -14,8 +14,21 @@ const socialIcons = {
   youtube: (
     <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800ZM10 15V9l5.200 3L10 15Z" />
   ),
-  tiktok: (
-    <path d="M16.600 3h-3v11.500a2.600 2.600 0 1 1-2.600-2.600c.3 0 .5 0 .8.100V8.900a5.700 5.700 0 1 0 4.800 5.600V9.100a6.700 6.700 0 0 0 3.900 1.300V7.300A4 4 0 0 1 16.600 3Z" />
+  instagram: (
+    <g fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="2" y="2" width="20" height="20" rx="6" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="18" cy="6" r=".5" />
+    </g>
+  ),
+  gmail: (
+    <g>
+      <path fill="#4285f4" d="M1 8v11q0 1 1 1h3V11Z" />
+      <path fill="#34a853" d="M23 8v11q0 1-1 1h-3V11Z" />
+      <path fill="#ea4335" d="M5 5l7 5.25L19 5v6l-7 5.25L5 11Z" />
+      <path fill="#c5221f" d="M1 8V6a2.5 2.5 0 0 1 4-1v6Z" />
+      <path fill="#fbbc04" d="M23 8V6a2.5 2.5 0 0 0-4-1v6Z" />
+    </g>
   ),
 } as const;
 
@@ -35,7 +48,11 @@ export function SiteFooter() {
             <span>{orgName}</span>
           </Link>
           <ul className="site-footer__social" aria-label="सामाजिक सञ्जाल">
-            {socialLinks.map((s) => (
+            {([...socialLinks,
+              { id: "instagram", label: "Search Instagram for Janasagar", href: "https://www.instagram.com/explore/search/keyword/?q=janasagar" },
+              { id: "youtube", label: "Search YouTube for Janasagar", href: "https://www.youtube.com/results?search_query=Janasagar+Sahakari" },
+              { id: "gmail", label: "Gmail: " + officeEmail, href: `mailto:${officeEmail}` },
+            ] as const).map((s) => (
               <li key={s.id}>
                 <a
                   href={s.href}
@@ -65,16 +82,13 @@ export function SiteFooter() {
         </nav>
 
         <nav className="site-footer__col" aria-label={savings.label}>
-          <h2>{savings.label}</h2>
+          <h2>लोकप्रिय योजना</h2>
           <ul>
-            {savings.subItems?.slice(0, 6).map((sub) => (
-              <li key={sub.slug}>
-                <Link prefetch={false} href={`${savings.path}#${sub.slug}`}>{sub.label}</Link>
+            {featuredPlans.map((item) => (
+              <li key={item.id}>
+                <a href={`${savings.path}#${item.id}`}>{item.label}</a>
               </li>
             ))}
-            <li>
-              <Link prefetch={false} href={savings.path}>सबै बचत योजना</Link>
-            </li>
           </ul>
         </nav>
 

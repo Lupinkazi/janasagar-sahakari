@@ -5,14 +5,14 @@ import { Pagination } from "@/app/Pagination";
 import { pageWindow, type PageQuery, listTestimonials } from "@/lib/server/content";
 import { TestimonialsManager } from "./TestimonialsManager";
 
-export const metadata: Metadata = { title: "अभिव्यक्ति" };
+export const metadata: Metadata = { title: "Testimonials" };
 
 async function Testimonials({ searchParams }: PageQuery) {
   await requireAdmin();
   const window = await pageWindow("testimonials", await searchParams);
   return <>
     <TestimonialsManager testimonials={await listTestimonials(window.offset)} {...window} />
-    <Pagination {...window} />
+    <Pagination english {...window} />
   </>;
 }
 

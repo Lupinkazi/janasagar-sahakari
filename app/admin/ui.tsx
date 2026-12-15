@@ -48,7 +48,7 @@ export function AdminDialog({
           <h2 id={titleId}>{title}</h2>
           {description ? <p id={descId}>{description}</p> : null}
         </div>
-        <button aria-label="बन्द गर्नुहोस्" className="icon-btn" onClick={onClose} type="button">
+        <button aria-label="Close" className="icon-btn" onClick={onClose} type="button">
           <X aria-hidden size={20} />
         </button>
       </header>
@@ -80,10 +80,10 @@ export function ConfirmDialog({
     <AdminDialog description={message} onClose={onClose} open={open} title={title}>
       <div className="admin-dialog__actions">
         <button className="btn btn--outline" data-autofocus onClick={onClose} type="button">
-          रद्द गर्नुहोस्
+          Cancel
         </button>
         <button className="btn btn--danger" disabled={pending} onClick={onConfirm} type="button">
-          {pending ? "हटाउँदै…" : confirmLabel}
+          {pending ? "Deleting…" : confirmLabel}
         </button>
       </div>
     </AdminDialog>
@@ -112,7 +112,7 @@ export function StatusToast({ status, onDismiss }: { status: StatusMessage; onDi
         <div className={`admin-toast ${status.ok ? "admin-toast--ok" : "admin-toast--error"}`}>
           {status.ok ? <CircleCheck aria-hidden size={20} /> : <TriangleAlert aria-hidden size={20} />}
           <span>{status.text}</span>
-          <button aria-label="सन्देश बन्द गर्नुहोस्" className="icon-btn icon-btn--sm" onClick={onDismiss} type="button">
+          <button aria-label="Dismiss message" className="icon-btn icon-btn--sm" onClick={onDismiss} type="button">
             <X aria-hidden size={16} />
           </button>
         </div>
@@ -155,7 +155,7 @@ export function ImagePicker({
             // eslint-disable-next-line @next/next/no-img-element
             <img alt="" src={shown} />
           ) : (
-            <span>फोटो छानिएको छैन</span>
+            <span>No photo selected</span>
           )}
         </div>
         <div className="image-picker__control">

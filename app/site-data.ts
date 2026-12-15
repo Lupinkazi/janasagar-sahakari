@@ -11,6 +11,15 @@ export type NavPage = {
 
 export const slogan = "थोपा थोपाले बन्छ सागर, सहकारीमा रोजौं जनसागर";
 // TODO: replace with the cooperative's own account URLs.
+export const featuredPlans = [
+  { id: "regular", plan: "savings", index: 8, label: "साधारण बचत" },
+  { id: "child", plan: "savings", index: 2, label: "बाल बचत" },
+  { id: "senior", plan: "savings", index: 0, label: "ज्येष्ठ नागरिक बचत" },
+  { id: "fixed", plan: "savings", index: 13, label: "आवधिक बचत १ वर्ष" },
+  { id: "property", plan: "loans", index: 3, label: "घरजग्गा कर्जा" },
+  { id: "education", plan: "loans", index: 5, label: "शैक्षिक कर्जा" },
+] as const;
+
 export const socialLinks = [
   { id: "facebook", label: "Facebook", href: "https://www.facebook.com/share/1gPhhJY4Qx/" },
 ] as const;

@@ -5355,3 +5355,35 @@ a.announcement:is(:hover, :focus-visible) .announcement__icon {
   .site-header__inner { width: min(90%, 144rem); }
   .desktop-navigation .navigation-link { font-size: clamp(1.375rem, 0.8vw, 1.875rem); }
 }
+
+body:has(#hero-heading) .site-header {
+  background: linear-gradient(180deg, #a9dfc2, #7cc99a);
+}
+
+.hero__subheading {
+  margin: 0;
+  max-inline-size: 32em;
+  color: var(--ink);
+  font-size: clamp(1rem, 0.875rem + 0.4vw, 1.5rem);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.site-footer__social {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .site-footer__brand { display: contents; }
+  .site-footer__logo, .site-footer__social { grid-column: 1 / -1; }
+  .site-footer__social { order: 1; margin: 0; }
+}

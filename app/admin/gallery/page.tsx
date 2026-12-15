@@ -7,7 +7,7 @@ import { isGallerySlug } from "@/lib/content/gallery-categories";
 import { getEnv } from "@/lib/server/env";
 import { GalleryManager } from "./GalleryManager";
 
-export const metadata: Metadata = { title: "ग्यालरी" };
+export const metadata: Metadata = { title: "Gallery" };
 
 async function Gallery({ searchParams }: PageQuery) {
   await requireAdmin();
@@ -21,7 +21,7 @@ async function Gallery({ searchParams }: PageQuery) {
   const counts = Object.fromEntries(totals.results.map(row => [row.category, row.n]));
   return <>
     <GalleryManager filter={category ?? "all"} counts={counts} photos={await listGalleryPhotos(window.offset, category)} />
-    <Pagination {...window} category={category} />
+    <Pagination english {...window} category={category} />
   </>;
 }
 

@@ -7,7 +7,7 @@ import { AdminNav } from "./AdminNav";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: { template: "%s | प्रशासक", default: "प्रशासक | जनसागर सहकारी" },
+  title: { template: "%s | Admin", default: "Admin | Janasagar" },
   robots: { index: false, follow: false },
 };
 
@@ -16,25 +16,25 @@ export const metadata: Metadata = {
 async function AdminGate({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return (
-    <div className="admin-shell">
+    <div lang="en" className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <Image alt="" height={40} src="/janasagar_logo.webp" width={40} />
           <div>
-            <strong>जनसागर सहकारी</strong>
-            <span>प्रशासक प्यानल</span>
+            <strong>Janasagar</strong>
+            <span>Admin panel</span>
           </div>
         </div>
         <AdminNav />
         <div className="admin-sidebar__footer">
           <a className="admin-nav__link" href="/" rel="noopener" target="_blank">
             <ExternalLink aria-hidden size={20} />
-            <span>वेबसाइट हेर्नुहोस्</span>
+            <span>View website</span>
           </a>
           <form action="/admin/logout" method="post">
             <button className="admin-nav__link admin-nav__logout" type="submit">
               <LogOut aria-hidden size={20} />
-              <span>लगआउट</span>
+              <span>Sign out</span>
             </button>
           </form>
         </div>
@@ -48,9 +48,9 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 
 function AdminLoading() {
   return (
-    <div className="admin-loading" role="status">
+    <div lang="en" className="admin-loading" role="status">
       <span className="admin-loading__spinner" aria-hidden />
-      <span>प्रमाणीकरण गर्दै…</span>
+      <span>Verifying session…</span>
     </div>
   );
 }

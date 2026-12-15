@@ -109,6 +109,9 @@ export default function Home() {
                     <span key={line}>{index === 0 ? line + ", " : line}</span>
                   ))}
                 </h1>
+                <p className="hero__subheading">
+                  बचत भविष्य हो भने आम्दानी वर्तमान हो। वर्तमानको उचित कार्यले भविष्य उज्ज्वल बनाउँछ।
+                </p>
                 <div className="hero__actions">
                   <Link className="btn btn--primary" href="/contact">
                     सम्पर्क गर्नुहोस्

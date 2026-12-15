@@ -6,10 +6,6 @@ import { requireAdmin } from "@/lib/server/auth";
 import { AdminNav } from "./AdminNav";
 import "./admin.css";
 
-// Every admin page waits for the session check (and redirects without one),
-// so instant-navigation validation doesn't apply here.
-export const instant = false;
-
 export const metadata: Metadata = {
   title: { template: "%s | प्रशासक", default: "प्रशासक | जनसागर सहकारी" },
   robots: { index: false, follow: false },

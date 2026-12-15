@@ -18,8 +18,15 @@ const nextConfig: NextConfig = {
     // Enable optimized package imports
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // NOTE: `cacheComponents` and `partialPrefetching` are intentionally disabled.
+  // These experimental features turn on Next.js 16's cross-request "use cache"
+  // dedupe and Partial Prerendering "postponed" streaming. On Cloudflare Workers
+  // those paths share an in-flight render promise across requests; once the
+  // request that started it ends, later requests for the same page (e.g. the
+  // gallery/notice/testimonial pagination) fail with "This promise was created
+  // by a request that has since ended" and the page can't load. This app reads
+  // its dynamic content straight from D1 on every request and uses no "use cache"
+  // directives, so neither flag provides any benefit here.
   // Optimize JavaScript chunks
   compress: true,
   turbopack: {

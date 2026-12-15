@@ -5,9 +5,6 @@ import { Pagination } from "@/app/Pagination";
 import { pageWindow, type PageQuery, listTestimonials } from "@/lib/server/content";
 import { TestimonialsManager } from "./TestimonialsManager";
 
-// Waits for the session check, so instant-navigation validation doesn't apply.
-export const instant = false;
-
 export const metadata: Metadata = { title: "अभिव्यक्ति" };
 
 async function Testimonials({ searchParams }: PageQuery) {

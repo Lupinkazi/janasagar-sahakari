@@ -7,9 +7,6 @@ import { requireAdmin } from "@/lib/server/auth";
 import { getEnv } from "@/lib/server/env";
 import { toNepaliDigits } from "./limits";
 
-// Waits for the session check, so instant-navigation validation doesn't apply.
-export const instant = false;
-
 export const metadata: Metadata = { title: "ड्यासबोर्ड" };
 
 async function Overview() {

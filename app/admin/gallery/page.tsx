@@ -7,9 +7,6 @@ import { isGallerySlug } from "@/lib/content/gallery-categories";
 import { getEnv } from "@/lib/server/env";
 import { GalleryManager } from "./GalleryManager";
 
-// Waits for the session check, so instant-navigation validation doesn't apply.
-export const instant = false;
-
 export const metadata: Metadata = { title: "ग्यालरी" };
 
 async function Gallery({ searchParams }: PageQuery) {

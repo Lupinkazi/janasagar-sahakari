@@ -27,12 +27,12 @@ const parseDetails = (raw: string): string[] => {
 };
 
 export const PAGE_SIZE = 24;
-type Collection = "notices" | "gallery_photos" | "testimonials" | "ads";
+type Collection = "notices" | "gallery_photos" | "testimonials" | "ads" | "hero_slides";
 export type PageQuery = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function pageWindow(table: Collection, query: Awaited<PageQuery["searchParams"]>, category?: GallerySlug) {
   const { DB } = await getEnv();
-  const filter = category ? " WHERE category = ?" : "";
+  const filter = table === "ads" ? " WHERE slot = 1" : category ? " WHERE category = ?" : "";
   const count = await DB.prepare(`SELECT COUNT(*) AS n FROM ${table}${filter}`)
     .bind(...(category ? [category] : [])).first<number>("n") ?? 0;
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
@@ -74,7 +74,7 @@ export const getHomeContent = cache(async (): Promise<HomeContent> => {
   const version = revision;
   const [notices, ads] = await DB.batch([
     DB.prepare("SELECT id, title, summary AS description, image FROM notices ORDER BY position, id LIMIT 10"),
-    DB.prepare("SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 ORDER BY slot LIMIT 2"),
+    DB.prepare("SELECT id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 AND slot = 1 LIMIT 1"),
   ]);
   const data = { items: notices.results as CarouselItem[], ads: (ads.results as AdRow[]).map(toAd) };
   if (version === revision) homeContent = { data, expires: now + 30_000 };
@@ -144,7 +144,6 @@ export async function listGalleryCategories(offset: number, category?: GallerySl
 export type AdMediaType = "image" | "video";
 
 export type Ad = {
-  slot: 1 | 2;
   id: number;
   title: string;
   media: string;
@@ -158,7 +157,6 @@ export type Ad = {
 type AdRow = Omit<Ad, "active" | "mediaType"> & { active: number; media_type: AdMediaType };
 
 const toAd = (row: AdRow): Ad => ({
-  slot: row.slot,
   id: row.id,
   title: row.title,
   media: row.media,
@@ -173,17 +171,17 @@ const toAd = (row: AdRow): Ad => ({
 export async function listAds(offset: number): Promise<Ad[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads ORDER BY active DESC, position, id LIMIT ? OFFSET ?",
+    "SELECT id, title, media, media_type, alt, href, active, position FROM ads WHERE slot = 1 ORDER BY active DESC, position, id LIMIT ? OFFSET ?",
   ).bind(PAGE_SIZE, offset).all<AdRow>();
   return results.map(toAd);
 }
 
 /** The active ad for one homepage placement. */
-export async function getActiveAd(slot: 1 | 2): Promise<Ad | null> {
+export async function getActiveAd(): Promise<Ad | null> {
   const { DB } = await getEnv();
   const row = await DB.prepare(
-    "SELECT slot, id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 AND slot = ?1 LIMIT 1",
-  ).bind(slot).first<AdRow>();
+    "SELECT id, title, media, media_type, alt, href, active, position FROM ads WHERE active = 1 AND slot = 1 LIMIT 1",
+  ).first<AdRow>();
   return row ? toAd(row) : null;
 }
 

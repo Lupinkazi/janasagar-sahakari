@@ -82,4 +82,4 @@ export async function deleteMedia(urls: (string | undefined)[]) {
 }
 
 export const MEDIA_KEY_PATTERN =
-  /^(notices|testimonials|ads|gallery\/(anniversary|agm|more))\/[0-9a-f-]{36}\.(webp|jpg|png|gif|avif|mp4|webm)$/;
+  /^(notices|testimonials|ads|slides|gallery\/(anniversary|agm|more))\/[0-9a-f-]{36}\.(webp|jpg|png|gif|avif|mp4|webm)$/;

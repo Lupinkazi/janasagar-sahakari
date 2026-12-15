@@ -146,7 +146,7 @@ export async function deleteNotice(id: number): Promise<ActionResult> {
 }
 
 /** Reorder inside one atomic statement. Rank also handles legacy duplicate positions. */
-async function moveOrderedItem(table: "notices" | "testimonials", id: number, direction: "up" | "down") {
+async function moveOrderedItem(table: "notices" | "testimonials" | "hero_slides", id: number, direction: "up" | "down") {
   const { DB } = await getEnv();
   const delta = direction === "up" ? -1 : 1;
   await DB.prepare(`
@@ -296,8 +296,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
   const alt = optionalLine(form.get("alt"), AL.altMax);
   const hrefRaw = form.get("href");
   const href = typeof hrefRaw === "string" ? hrefRaw.trim() : "";
-  const slot = Number(form.get("slot") ?? 1);
-  if (slot !== 1 && slot !== 2) return { ok: false, error: MSG.invalid };
+  const slot = 1;
   const active = form.get("active") === "1";
   if ((idRaw && !id) || !title || alt === null || href.length > AL.hrefMax) {
     return { ok: false, error: MSG.invalid };
@@ -311,7 +310,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
   try {
     const { DB } = await getEnv();
     const existing = id
-      ? await DB.prepare("SELECT media, media_type FROM ads WHERE id = ?1")
+      ? await DB.prepare("SELECT media, media_type FROM ads WHERE slot = 1 AND id = ?1")
           .bind(id)
           .first<{ media: string; media_type: string }>()
       : null;
@@ -323,7 +322,7 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
 
     const write = id
       ? DB.prepare(`UPDATE ads SET title = ?, media = ?, media_type = ?, alt = ?, href = ?,
-          active = ?, slot = ?, updated_at = unixepoch() WHERE id = ?`)
+          active = ?, updated_at = unixepoch() WHERE slot = ? AND id = ?`)
           .bind(title, media, mediaType, alt, link, Number(active), slot, id)
       : DB.prepare(`INSERT INTO ads (title, media, media_type, alt, href, active, slot, position)
           VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM ads))`)
@@ -341,22 +340,22 @@ export async function saveAd(form: FormData): Promise<ActionResult> {
   }
 }
 
-/** Each placement can run one ad independently. */
+/** Slot 2 is retired. Existing files are retained but never published. */
 export async function setAdActive(id: number, active: boolean): Promise<ActionResult> {
   await requireAdminAction();
   const adId = positiveInt(id);
   if (!adId || typeof active !== "boolean") return { ok: false, error: MSG.invalid };
   try {
     const { DB } = await getEnv();
-    const row = await DB.prepare("SELECT id FROM ads WHERE id = ?1").bind(adId).first<{ id: number }>();
+    const row = await DB.prepare("SELECT id FROM ads WHERE slot = 1 AND id = ?1").bind(adId).first<{ id: number }>();
     if (!row) return { ok: false, error: MSG.notFound };
 
     const statements = active
       ? [
-          DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE active = 1 AND slot = (SELECT slot FROM ads WHERE id = ?)").bind(adId),
-          DB.prepare("UPDATE ads SET active = 1, updated_at = unixepoch() WHERE id = ?1").bind(adId),
+          DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE active = 1 AND slot = 1"),
+          DB.prepare("UPDATE ads SET active = 1, updated_at = unixepoch() WHERE slot = 1 AND id = ?1").bind(adId),
         ]
-      : [DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE id = ?1").bind(adId)];
+      : [DB.prepare("UPDATE ads SET active = 0, updated_at = unixepoch() WHERE slot = 1 AND id = ?1").bind(adId)];
     await DB.batch(statements);
     invalidateHomeContent();
     refresh();
@@ -375,7 +374,7 @@ export async function deleteAd(id: number): Promise<ActionResult> {
   if (!adId) return { ok: false, error: MSG.invalid };
   try {
     const { DB } = await getEnv();
-    const row = await DB.prepare("DELETE FROM ads WHERE id = ?1 RETURNING media")
+    const row = await DB.prepare("DELETE FROM ads WHERE slot = 1 AND id = ?1 RETURNING media")
       .bind(adId)
       .first<{ media: string }>();
     if (!row) return { ok: false, error: MSG.notFound };
@@ -463,6 +462,50 @@ export async function moveTestimonial(id: number, direction: "up" | "down"): Pro
     await moveOrderedItem("testimonials", testimonialId, direction);
     refresh();
     return { ok: true, message: "Order updated." };
+  } catch (err) {
+    return failure(err);
+  }
+}
+/** Append in upload order. Refresh once in the client after the whole batch. */
+export async function addSlide(form: FormData): Promise<ActionResult> {
+  await requireAdminAction();
+  let image: string | undefined;
+  try {
+    const { DB } = await getEnv();
+    image = await putImage(form.get("image"), "slides");
+    await DB.prepare(
+      "INSERT INTO hero_slides (image, position) SELECT ?, COALESCE(MAX(position), -1) + 1 FROM hero_slides",
+    ).bind(image).run();
+    return { ok: true, message: "Slide added." };
+  } catch (err) {
+    if (image) await deleteMedia([image]);
+    return failure(err);
+  }
+}
+
+export async function changeSlide(id: number, action: "up" | "down" | "delete" | "alt", text = ""): Promise<ActionResult> {
+  await requireAdminAction();
+  const slideId = positiveInt(id);
+  if (!slideId) return { ok: false, error: MSG.invalid };
+  try {
+    const { DB } = await getEnv();
+    if (action === "delete") {
+      const row = await DB.prepare("DELETE FROM hero_slides WHERE id = ? RETURNING image")
+        .bind(slideId).first<{ image: string }>();
+      if (!row) return { ok: false, error: MSG.notFound };
+      await deleteMedia([row.image]);
+    } else if (action === "alt") {
+      const alt = optionalLine(text, AL.altMax);
+      if (alt === null) return { ok: false, error: MSG.invalid };
+      const result = await DB.prepare("UPDATE hero_slides SET alt = ? WHERE id = ?").bind(alt, slideId).run();
+      if (!result.meta.changes) return { ok: false, error: MSG.notFound };
+    } else if (action === "up" || action === "down") {
+      await moveOrderedItem("hero_slides", slideId, action);
+    } else {
+      return { ok: false, error: MSG.invalid };
+    }
+    refresh();
+    return { ok: true, message: action === "delete" ? "Slide deleted." : "Slideshow updated." };
   } catch (err) {
     return failure(err);
   }

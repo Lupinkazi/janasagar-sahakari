@@ -1,3 +1,5 @@
+import { HeroSlideshow } from "./HeroSlideshow";
+import { getSlides } from "@/lib/server/slides";
 import "./payment.css";
 import "./hero-media.css";
 import { ShaderArt } from "@/components/ui/shader-art";
@@ -42,10 +44,15 @@ async function HomeCarousel() {
   return <Carousel items={notices} />;
 }
 
+async function HomeSlides() {
+  const slides = await getSlides(0);
+  return slides?.items.length ? <HeroSlideshow initial={slides} /> : null;
+}
+
 // Stream the active ad into the hero foreground.
-async function HomeAd({ slot }: { slot: 1 | 2 }) {
+async function HomeAd() {
   const { ads } = await getHomeContent();
-  const ad = ads.find(ad => ad.slot === slot);
+  const [ad] = ads;
   if (!ad) return null;
 
   const label = ad.alt || ad.title;
@@ -109,9 +116,6 @@ export default function Home() {
                     <span key={line}>{index === 0 ? line + ", " : line}</span>
                   ))}
                 </h1>
-                <p className="hero__subheading">
-                  बचत भविष्य हो भने आम्दानी वर्तमान हो। वर्तमानको उचित कार्यले भविष्य उज्ज्वल बनाउँछ।
-                </p>
                 <div className="hero__actions">
                   <Link className="btn btn--primary" href="/contact">
                     सम्पर्क गर्नुहोस्
@@ -121,13 +125,13 @@ export default function Home() {
                   </Link>
                 </div>
                 <Suspense fallback={null}>
-                  <HomeAd slot={1} />
+                  <HomeAd />
                 </Suspense>
               </div>
             </div>
             <div className="hero__secondary">
               <Suspense fallback={null}>
-                <HomeAd slot={2} />
+                <HomeSlides />
               </Suspense>
               <HeroPrinciples />
             </div>

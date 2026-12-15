@@ -1779,3 +1779,46 @@ html:has(.admin-shell) {
   .rate-row { grid-template-columns: minmax(0, 1fr); }
   .rate-controls .btn { padding-inline: 0.75rem; }
 }
+
+.slide-upload, .slide-row, .slide-row form {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.slide-upload, .slide-row {
+  padding: clamp(14px, 2vw, 28px);
+  align-items: center;
+}
+
+.slide-upload .btn { justify-self: start; }
+.slide-upload input, .slide-row input {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--ink-secondary);
+  border-radius: 8px;
+}
+
+.slide-row img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--green-mist);
+  border-radius: 8px;
+}
+
+.slide-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 42rem) {
+  .slide-row {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    gap: 1rem;
+  }
+}

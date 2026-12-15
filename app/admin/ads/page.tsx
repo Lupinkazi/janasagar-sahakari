@@ -10,9 +10,8 @@ export const metadata: Metadata = { title: "Ads" };
 async function Ads({ searchParams }: PageQuery) {
   await requireAdmin();
   const window = await pageWindow("ads", await searchParams);
-  const activeSlots = (await Promise.all([getActiveAd(1), getActiveAd(2)])).flatMap(ad => ad ? [ad.slot] : []);
   return <>
-    <AdsManager activeSlots={activeSlots} ads={await listAds(window.offset)} />
+    <AdsManager anyActive={Boolean(await getActiveAd())} ads={await listAds(window.offset)} />
     <Pagination english {...window} />
   </>;
 }

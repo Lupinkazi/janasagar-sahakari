@@ -121,6 +121,19 @@ Worker through the connected main-branch build or `npm run deploy`, not both.
 Each save updates one plan. If another editor changed that same plan, reload
 and check their rate before retrying. To undo an edit, save the previous value.
 
+## Homepage slideshow
+
+Apply migration 0008 with `npm run db:migrate:remote` before using the new panel.
+The first ad stays below the heading. The old second placement is retired;
+its files are retained but are not automatically published as slides.
+
+Open **Admin → Hero slideshow** at `/admin/slideshow`. Select one or more
+landscape images (16:9 recommended), click **Upload images**, and wait for
+the upload to finish. Add alt text with **Save text** and use the arrows to
+reorder slides. Changes are public on the next homepage load. With no images
+the slideshow is hidden; one image is static. Multiple images loop every
+two seconds, starting paused for visitors who prefer reduced motion.
+
 ## Updating photos
 
 Original photos live in `public/ग्यालरी` (gallery) and `public/सज्चालक` (committee members).

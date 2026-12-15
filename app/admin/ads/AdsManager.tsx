@@ -78,13 +78,11 @@ function AdMediaPicker({
 
 function AdForm({
   ad,
-  defaultSlot,
   anyActive,
   onDone,
   onCancel,
 }: {
   ad: Ad | null;
-  defaultSlot: Ad['slot'];
   anyActive: boolean;
   onDone: (message: string) => void;
   onCancel: () => void;
@@ -134,13 +132,6 @@ function AdForm({
         />
         <p className="admin-hint">For internal use only. Not shown on the website.</p>
       </div>
-      <div className="admin-field">
-        <label htmlFor="ad-slot">Ad placement</label>
-        <select id="ad-slot" name="slot" defaultValue={ad?.slot ?? defaultSlot}>
-          <option value="1">1 · Below the main heading</option>
-          <option value="2">2 · Above the cooperative principles</option>
-        </select>
-      </div>
       <AdMediaPicker
         currentKind={ad?.mediaType}
         currentSrc={ad?.media}
@@ -185,7 +176,7 @@ function AdForm({
           <input checked={active} name="active" onChange={(e) => setActive(e.currentTarget.checked)} type="checkbox" value="1" />
           <span>Show on homepage</span>
         </label>
-        <p className="admin-hint">Activating this ad replaces only the active ad in the same placement.</p>
+        <p className="admin-hint">Activating this ad replaces the current homepage ad.</p>
       </div>
       <p className="admin-alert admin-alert--error" hidden={!error} role="alert">
         {error}
@@ -202,13 +193,11 @@ function AdForm({
   );
 }
 
-export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["slot"][] }) {
+export function AdsManager({ ads, anyActive }: { ads: Ad[]; anyActive: boolean }) {
   const [editing, setEditing] = useState<Ad | "new" | null>(null);
   const [deleting, setDeleting] = useState<Ad | null>(null);
   const [status, setStatus] = useStatus();
   const [pending, startTransition] = useTransition();
-  const defaultSlot = activeSlots.includes(1) ? 2 : 1;
-  const anyActive = activeSlots.includes(defaultSlot);
 
   const run = (action: () => Promise<{ ok: boolean; message?: string; error?: string }>, after?: () => void) =>
     startTransition(async () => {
@@ -229,7 +218,7 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
           <p className="eyebrow">Content</p>
           <h1>Ads</h1>
           <p>
-            Choose a separate image or video for each of the two homepage placements.
+            Choose one image or video to show below the homepage heading.
           </p>
         </div>
         <div className="admin-page-header__actions">
@@ -265,7 +254,6 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
                 <h2>{ad.title}</h2>
                 <p>{ad.alt || ad.href || "No description"}</p>
                 <div className="ad-row__meta">
-                  <span className="admin-badge">{ad.slot === 2 ? "2 · Above principles" : "1 · Below heading"}</span>
                   <span className={`ad-status ${ad.active ? "ad-status--on" : "ad-status--off"}`}>
                     {ad.active ? <CircleCheck aria-hidden size={15} /> : <CircleDashed aria-hidden size={15} />}
                     {ad.active ? "Active" : "Inactive"}
@@ -305,7 +293,6 @@ export function AdsManager({ ads, activeSlots }: { ads: Ad[]; activeSlots: Ad["s
       >
         <AdForm
           ad={editing === "new" ? null : editing}
-          defaultSlot={defaultSlot}
           anyActive={anyActive}
           onCancel={() => setEditing(null)}
           onDone={(message) => {

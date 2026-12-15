@@ -1,6 +1,6 @@
 "use client";
 
-import { Percent, Images, LayoutDashboard, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
+import { GalleryHorizontal, Percent, Images, LayoutDashboard, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,7 @@ const links = [
   { href: "/admin/rates", label: "Interest rates", icon: Percent },
   { href: "/admin/notices", label: "Notices & slideshow", icon: Megaphone },
   { href: "/admin/ads", label: "Ads", icon: RectangleHorizontal },
+  { href: "/admin/slideshow", label: "Hero slideshow", icon: GalleryHorizontal },
   { href: "/admin/gallery", label: "Gallery", icon: Images },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
 ] as const;

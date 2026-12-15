@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Percent, Images, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
+import { ArrowRight, GalleryHorizontal, Percent, Images, Megaphone, MessageSquareQuote, RectangleHorizontal } from "lucide-react";
 import { Suspense } from "react";
 import { GALLERY_CATEGORIES } from "@/lib/content/gallery-categories";
 import { ratePlans } from "@/lib/content/rates";
@@ -13,7 +13,7 @@ async function Overview() {
   await requireAdmin();
   const { DB } = await getEnv();
   const [counts, categories] = await DB.batch<Record<string, string | number>>([
-    DB.prepare("SELECT (SELECT COUNT(*) FROM notices) AS notices, (SELECT COUNT(*) FROM testimonials) AS testimonials, (SELECT COUNT(*) FROM ads WHERE active=1) AS activeAds"),
+    DB.prepare("SELECT (SELECT COUNT(*) FROM notices) AS notices, (SELECT COUNT(*) FROM testimonials) AS testimonials, (SELECT COUNT(*) FROM ads WHERE active=1 AND slot=1) AS activeAds"),
     DB.prepare("SELECT category, COUNT(*) AS n FROM gallery_photos GROUP BY category"),
   ]);
   const { notices, testimonials, activeAds } = counts.results[0] as Record<string, number>;
@@ -113,7 +113,7 @@ async function Overview() {
           </p>
           <p className="admin-hint">
             {activeAds
-              ? "Active ads appear in the homepage hero."
+              ? "One ad is active below the heading."
               : "No active ads."}
           </p>
           <Link 
@@ -121,6 +121,16 @@ async function Overview() {
             href="/admin/ads"
             aria-label="Manage ads"
           >
+            Manage <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </article>
+        <article className="admin-card admin-stat">
+          <header>
+            <span className="admin-stat__icon" aria-hidden="true"><GalleryHorizontal size={22} /></span>
+          </header>
+          <h2>Hero slideshow</h2>
+          <p className="admin-hint">Manage the images that rotate every two seconds on the homepage.</p>
+          <Link className="btn btn--tint" href="/admin/slideshow" aria-label="Manage hero slideshow">
             Manage <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </article>

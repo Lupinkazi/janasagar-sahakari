@@ -9,25 +9,43 @@ const management = getPage("management");
 
 const socialIcons = {
   facebook: (
-    <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" />
+    <g>
+      <circle cx="12" cy="12" r="12" fill="#0866ff" />
+      <path fill="white" d="M16.67 15.47 17.2 12h-3.33V9.75c0-.95.47-1.88 1.96-1.88h1.51V4.92s-1.37-.23-2.67-.23C11.94 4.69 10.13 6.34 10.13 9.34V12H7.08v3.47h3.05v8.38a12 12 0 0 0 3.74 0v-8.38Z" />
+    </g>
   ),
   youtube: (
-    <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800ZM10 15V9l5.200 3L10 15Z" />
+    <g>
+      <path fill="#ff0033" d="M23.5 6.2a3 3 0 0 0-2.12-2.12C19.5 3.58 12 3.58 12 3.58s-7.5 0-9.38.5A3 3 0 0 0 .5 6.2C0 8.08 0 12 0 12s0 3.92.5 5.8a3 3 0 0 0 2.12 2.12c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3 3 0 0 0 2.12-2.12C24 15.92 24 12 24 12s0-3.92-.5-5.8Z" />
+      <path fill="white" d="M9.6 8.4v7.2l6.24-3.6Z" />
+    </g>
   ),
   instagram: (
-    <g fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="2" y="2" width="20" height="20" rx="6" />
-      <circle cx="12" cy="12" r="4.5" />
-      <circle cx="18" cy="6" r=".5" />
+    <g fill="white">
+      <defs>
+        <radialGradient id="footer-instagram" cx="20%" cy="100%" r="115%">
+          <stop stopColor="#ffdc80" />
+          <stop offset=".25" stopColor="#fcaf45" />
+          <stop offset=".5" stopColor="#f56040" />
+          <stop offset=".72" stopColor="#e1306c" />
+          <stop offset="1" stopColor="#833ab4" />
+        </radialGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill="url(#footer-instagram)" />
+      <g stroke="white" strokeWidth="1.65" fill="none">
+        <rect x="4.3" y="4.3" width="15.4" height="15.4" rx="4.5" />
+        <circle cx="12" cy="12" r="3.9" />
+      </g>
+      <circle cx="17.1" cy="6.95" r="1.05" />
     </g>
   ),
   gmail: (
     <g>
-      <path fill="#4285f4" d="M1 8v11q0 1 1 1h3V11Z" />
-      <path fill="#34a853" d="M23 8v11q0 1-1 1h-3V11Z" />
-      <path fill="#ea4335" d="M5 5l7 5.25L19 5v6l-7 5.25L5 11Z" />
-      <path fill="#c5221f" d="M1 8V6a2.5 2.5 0 0 1 4-1v6Z" />
-      <path fill="#fbbc04" d="M23 8V6a2.5 2.5 0 0 0-4-1v6Z" />
+      <path fill="#4285f4" d="M1.64 21h2.72V10.09L0 6.82v12.54C0 20.27.73 21 1.64 21Z" />
+      <path fill="#34a853" d="M19.64 21h2.72c.91 0 1.64-.73 1.64-1.64V6.82l-4.36 3.27Z" />
+      <path fill="#fbbc04" d="M19.64 3v7.09L24 6.82V4.64a2.45 2.45 0 0 0-3.93-1.96Z" />
+      <path fill="#ea4335" d="M4.36 3 12 8.73 19.64 3v7.09L12 15.82l-7.64-5.73Z" />
+      <path fill="#c5221f" d="M0 4.64v2.18l4.36 3.27V3l-.43-.32A2.45 2.45 0 0 0 0 4.64Z" />
     </g>
   ),
 } as const;
@@ -61,7 +79,7 @@ export function SiteFooter() {
                   aria-label={s.label}
                   title={s.label}
                 >
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
                     {socialIcons[s.id]}
                   </svg>
                 </a>

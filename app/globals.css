@@ -5360,13 +5360,15 @@ body:has(#hero-heading) .site-header {
   background: linear-gradient(180deg, #a9dfc2, #7cc99a);
 }
 
-.hero__subheading {
-  margin: 0;
-  max-inline-size: 32em;
-  color: var(--ink);
-  font-size: clamp(1rem, 0.875rem + 0.4vw, 1.5rem);
-  line-height: 1.6;
-  text-wrap: balance;
+.landing .hero__headline .hero__actions .btn {
+  font-size: clamp(1.125rem, 1rem + 0.38vw, 1.875rem);
+  line-height: 1.45;
+  padding-inline: clamp(12px, 1.2vw, 24px);
+}
+
+.site-footer .site-footer__social a:is(:hover, :focus-visible) {
+  background: white;
+  border-color: var(--primary);
 }
 
 .site-footer__brand {

@@ -51,6 +51,16 @@ const asFile = (blob: Blob, name: string) =>
 
 const load = (file: File) => createImageBitmap(file, { imageOrientation: "from-image" });
 
+export async function prepareSlideImage(file: File) {
+  const bitmap = await load(file);
+  try {
+    const { maxWidth, maxHeight } = IMAGE_SIZES.ad;
+    return asFile(await encode(fit(bitmap, maxWidth, maxHeight).canvas), "slide");
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function prepareNoticeImage(file: File) {
   const bitmap = await load(file);
   try {

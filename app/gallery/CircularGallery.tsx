@@ -93,6 +93,12 @@ export function CircularGallery({ photos, label, onOpen, paused = false, autoPla
   const swipeStart = useRef<number | null>(null);
   const suppressClick = useRef(false);
 
+  // Paging through the gallery changes the photo set without unmounting this
+  // carousel, so keep the active card inside the photos that are actually here.
+  useEffect(() => {
+    if (active >= total) setActive(0);
+  }, [active, total]);
+
   const goTo = useCallback((i: number) => setActive(((i % total) + total) % total), [total]);
   const next = useCallback(() => setActive((i) => (i + 1) % total), [total]);
   const prev = useCallback(() => setActive((i) => (i - 1 + total) % total), [total]);

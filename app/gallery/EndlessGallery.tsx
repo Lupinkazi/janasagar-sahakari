@@ -1,7 +1,7 @@
 "use client";
 import { gsap } from "gsap";
 import { Images } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GalleryPhoto } from "./photos";
 
 type Photo = GalleryPhoto & { category: string };
@@ -79,7 +79,23 @@ export function EndlessGallery({ photos, onOpen, paused = false }: Props) {
     pausedRef.current = paused;
   }, [paused]);
 
-  const photoIndex = (slot: number, cycle: number) => (slot + cycle * slots) % total;
+  // Paging through the gallery does not unmount this component, so `photos` (and
+  // therefore `slots`) can shrink between renders. Rebuild a slot-sized cycle list
+  // on every render: a stale or holey array would index past the photos and crash.
+  const slotCycles = useMemo(() => {
+    const next: number[] = [];
+    for (let slot = 0; slot < slots; slot++) {
+      const cycle = cycles[slot];
+      next.push(Number.isFinite(cycle) ? cycle : 0);
+    }
+    return next;
+  }, [cycles, slots]);
+
+  const photoIndex = (slot: number, cycle: number) => {
+    if (total <= 0) return 0;
+    const wraps = Number.isFinite(cycle) ? cycle : 0;
+    return (((slot + wraps * slots) % total) + total) % total;
+  };
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -112,8 +128,10 @@ export function EndlessGallery({ photos, onOpen, paused = false }: Props) {
   useEffect(() => {
     const world = worldRef.current;
     const root = rootRef.current;
-    if (!world || !root || !ready) return;
-    const planes = Array.from(world.querySelectorAll<HTMLElement>(".endless-gallery__plane"));
+    if (!world || !root || !ready || slots === 0) return;
+    // Only the slots that exist right now: the DOM can still hold planes from a
+    // page with more photos, and driving those would write past `wraps`.
+    const planes = Array.from(world.querySelectorAll<HTMLElement>(".endless-gallery__plane")).slice(0, slots);
     const duration = slots * SECONDS_PER_CARD;
     const wraps = Array(slots).fill(0);
     let elapsed = 0;
@@ -122,6 +140,7 @@ export function EndlessGallery({ photos, onOpen, paused = false }: Props) {
 
     const preload = (slot: number, cycle: number) => {
       const photo = photos[photoIndex(slot, cycle)];
+      if (!photo) return;
       const img = new Image();
       img.decoding = "async";
       img.sizes = `${Math.round((layout?.planeW ?? 240) * 1.6)}px`;
@@ -187,9 +206,10 @@ export function EndlessGallery({ photos, onOpen, paused = false }: Props) {
         {/* Mouse users can click any passing card; keyboard users open the lightbox via the button below. */}
         <div className="endless-gallery__world" ref={worldRef} aria-hidden="true">
           {layout &&
-            cycles.map((cycle, slot) => {
+            slotCycles.map((cycle, slot) => {
               const index = photoIndex(slot, cycle);
               const photo = photos[index];
+              if (!photo) return null;
               const { w, h } = boxFor(photo, layout.planeW);
               return (
                 <button

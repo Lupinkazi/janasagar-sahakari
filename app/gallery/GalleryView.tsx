@@ -51,6 +51,11 @@ export function GalleryView({ categories, activeSlug }: { activeSlug: string; ca
   };
 
   const total = photos.length;
+  // The lightbox index belongs to the photos currently on screen; paging can
+  // shrink the set, so drop an index that no longer exists.
+  useEffect(() => {
+    if (openIndex !== null && openIndex >= total) setOpenIndex(null);
+  }, [openIndex, total]);
   const step = (delta: number) =>
     setOpenIndex((i) => (i === null ? i : (i + delta + total) % total));
 

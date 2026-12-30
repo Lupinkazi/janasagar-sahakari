@@ -206,7 +206,8 @@ function EditPhotoForm({
   );
 }
 
-export function GalleryManager({ photos, filter, counts }: {
+export function GalleryManager({ photos, filter, counts, page }: {
+  page: number;
   photos: GalleryPhotoRecord[];
   filter: GallerySlug | typeof ALL;
   counts: Record<string, number>;
@@ -252,10 +253,10 @@ export function GalleryManager({ photos, filter, counts }: {
         <div>
           <p className="eyebrow">Content</p>
           <h1>Gallery</h1>
-          <p>Add, replace or delete photos by category. The All tab shows photos from every category.</p>
+          <p>Add, replace or delete photos by category. Newest uploads and replacements appear first.</p>
         </div>
         <div className="admin-page-header__actions">
-          <a className="btn btn--outline" href="/gallery" rel="noopener" target="_blank">
+          <a className="btn btn--outline" href={`/gallery?page=${page}${filter === ALL ? "" : `&category=${filter}`}`} rel="noopener" target="_blank">
             <ExternalLink aria-hidden size={18} /> View gallery
           </a>
           <button className="btn btn--primary" onClick={() => setUploading(true)} type="button">

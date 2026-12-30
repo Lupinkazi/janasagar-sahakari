@@ -104,10 +104,22 @@ type PhotoRow = {
   position: number;
 };
 
-export async function listGalleryPhotos(offset: number, category?: GallerySlug, limit = PAGE_SIZE): Promise<GalleryPhotoRecord[]> {
+// Negative positions track recent uploads and replacements. Legacy positions
+// were category-local, so use upload time and insertion ID for older photos.
+const newestFirst = "MIN(position, 0) ASC, created_at DESC, id DESC";
+
+export async function galleryPage(query: Awaited<PageQuery["searchParams"]>, category?: GallerySlug) {
+  const { page, pages, count, offset } = await pageWindow("gallery_photos", query, category);
+  // Balance All pages so the public corridor has photos on both sides.
+  const start = category ? offset : Math.floor(((page - 1) * count) / pages);
+  const limit = category ? PAGE_SIZE : Math.floor((page * count) / pages) - start;
+  return { page, pages, photos: await listGalleryPhotos(start, category, limit) };
+}
+
+async function listGalleryPhotos(offset: number, category?: GallerySlug, limit = PAGE_SIZE): Promise<GalleryPhotoRecord[]> {
   const { DB } = await getEnv();
   const { results } = await DB.prepare(
-    `SELECT id, category, thumb, src_set, card_src_set, full, width, height, position FROM gallery_photos ${category ? "WHERE category = ?" : ""} ORDER BY position, id LIMIT ? OFFSET ?`,
+    `SELECT id, category, thumb, src_set, card_src_set, full, width, height, position FROM gallery_photos ${category ? "WHERE category = ?" : ""} ORDER BY ${newestFirst} LIMIT ? OFFSET ?`,
   ).bind(...(category ? [category] : []), limit, offset).all<PhotoRow>();
   return results.map((r) => ({
     id: r.id,
@@ -126,7 +138,7 @@ export async function listGalleryPhotos(offset: number, category?: GallerySlug, 
 export async function galleryRevision() {
   const { DB } = await getEnv();
   const row = await DB.prepare(
-    "SELECT (SELECT COUNT(*) FROM gallery_photos) AS total, position AS firstPosition, thumb FROM gallery_photos ORDER BY position, id LIMIT 1",
+    `SELECT (SELECT COUNT(*) FROM gallery_photos) AS total, position AS firstPosition, thumb FROM gallery_photos ORDER BY ${newestFirst} LIMIT 1`,
   ).first<{ total: number; firstPosition: number | null; thumb: string | null }>();
   return JSON.stringify([row?.total ?? 0, row?.firstPosition, row?.thumb]);
 }

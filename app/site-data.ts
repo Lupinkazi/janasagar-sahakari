@@ -62,7 +62,7 @@ export const navPages: readonly NavPage[] = [
   { id: "gallery", label: "ग्यालरी", path: "/gallery" },
   {
     id: "knowledge",
-    label: "सूचना",
+    label: "सहकारी ज्ञान",
     path: "/notices",
     subItems: [
       { label: "सहकारीका सिद्धान्तहरू", slug: "sahakari-update" },

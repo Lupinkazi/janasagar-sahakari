@@ -6,7 +6,7 @@ import { pageWindow, listNotices, toNoticeItem } from "@/lib/server/content";
 import { Carousel } from "../Carousel";
 import { PageShell } from "../PageShell";
 
-export const metadata: Metadata = { title: "सूचना | जनसागर सहकारी" };
+export const metadata: Metadata = { title: "सहकारी ज्ञान | जनसागर सहकारी" };
 
 async function renderNotice({
   searchParams,
@@ -36,7 +36,7 @@ async function renderNotice({
       key={initialId ?? `page-${window.page}`}
       items={items}
       variant="vertical"
-      label="सूचना"
+      label="सहकारी ज्ञान"
       autoPlay={false}
       initialId={initialId}
     /><Pagination {...window} /></>

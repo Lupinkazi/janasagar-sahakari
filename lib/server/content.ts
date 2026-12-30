@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import type { CarouselItem } from "@/app/carousel-data";
-import type { GalleryCategory, GalleryPhoto } from "@/app/gallery/photos";
-import { GALLERY_CATEGORIES, type GallerySlug } from "@/lib/content/gallery-categories";
+import type { GalleryPhoto } from "@/app/gallery/photos";
+import { type GallerySlug } from "@/lib/content/gallery-categories";
 import { getEnv } from "./env";
 
 export type Notice = {
@@ -122,23 +122,13 @@ export async function listGalleryPhotos(offset: number, category?: GallerySlug, 
   }));
 }
 
-/** Photos grouped into the fixed categories, in tab order. */
-export async function listGalleryCategories(offset: number, category?: GallerySlug, limit = PAGE_SIZE): Promise<GalleryCategory[]> {
-  const photos = await listGalleryPhotos(offset, category, limit);
-  return GALLERY_CATEGORIES.map((c) => ({
-    slug: c.slug,
-    label: c.label,
-    photos: photos
-      .filter((p) => p.category === c.slug)
-      .map(({ thumb, srcSet, cardSrcSet, full, width, height }) => ({
-        thumb,
-        srcSet,
-        cardSrcSet,
-        full,
-        width,
-        height,
-      })),
-  }));
+// Every add or edit takes the front slot. Count also detects deletions.
+export async function galleryRevision() {
+  const { DB } = await getEnv();
+  const row = await DB.prepare(
+    "SELECT (SELECT COUNT(*) FROM gallery_photos) AS total, position AS firstPosition, thumb FROM gallery_photos ORDER BY position, id LIMIT 1",
+  ).first<{ total: number; firstPosition: number | null; thumb: string | null }>();
+  return JSON.stringify([row?.total ?? 0, row?.firstPosition, row?.thumb]);
 }
 
 export type AdMediaType = "image" | "video";

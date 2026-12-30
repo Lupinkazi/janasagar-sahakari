@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { ParallaxBackground } from "../ParallaxBackground";
 import { CircularGallery } from "./CircularGallery";
 import { EndlessGallery } from "./EndlessGallery";
-import type { GalleryCategory, GalleryPhoto } from "./photos";
+import { GALLERY_CATEGORIES } from "@/lib/content/gallery-categories";
+import type { GalleryPhotoRecord } from "@/lib/server/content";
+import type { GalleryPhoto } from "./photos";
 
 type Tab = { slug: string; label: string; photos: (GalleryPhoto & { category: string })[] };
 
@@ -14,17 +16,21 @@ const ALL = "all";
 const toNepaliDigits = (n: number) =>
   String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
 
-function buildTabs(categories: GalleryCategory[]): Tab[] {
-  const categoryTabs: Tab[] = categories.map((c) => ({
-    slug: c.slug,
-    label: c.label,
-    photos: c.photos.map((p) => ({ ...p, category: c.label })),
+function buildTabs(records: GalleryPhotoRecord[]): Tab[] {
+  const all = records.map((photo) => ({
+    ...photo,
+    category: GALLERY_CATEGORIES.find((c) => c.slug === photo.category)!.label,
   }));
-  return [{ slug: ALL, label: "सबै", photos: categoryTabs.flatMap((t) => t.photos) }, ...categoryTabs];
+  return [
+    { slug: ALL, label: "सबै", photos: all },
+    ...GALLERY_CATEGORIES.map(({ slug, label }) => ({
+      slug, label, photos: all.filter((_, index) => records[index].category === slug),
+    })),
+  ];
 }
 
-export function GalleryView({ categories, activeSlug }: { activeSlug: string; categories: GalleryCategory[] }) {
-  const tabs = useMemo(() => buildTabs(categories), [categories]);
+export function GalleryView({ records, activeSlug }: { activeSlug: string; records: GalleryPhotoRecord[] }) {
+  const tabs = useMemo(() => buildTabs(records), [records]);
   const router = useRouter();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,11 +57,7 @@ export function GalleryView({ categories, activeSlug }: { activeSlug: string; ca
   };
 
   const total = photos.length;
-  // The lightbox index belongs to the photos currently on screen; paging can
-  // shrink the set, so drop an index that no longer exists.
-  useEffect(() => {
-    if (openIndex !== null && openIndex >= total) setOpenIndex(null);
-  }, [openIndex, total]);
+  // GalleryView remounts when the page, filter or photo revision changes.
   const step = (delta: number) =>
     setOpenIndex((i) => (i === null ? i : (i + delta + total) % total));
 

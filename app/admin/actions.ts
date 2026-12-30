@@ -1,7 +1,7 @@
 "use server";
 
 import { invalidateHomeContent } from "@/lib/server/content";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/server/auth";
 import { isGallerySlug } from "@/lib/content/gallery-categories";
 import { getEnv } from "@/lib/server/env";
@@ -183,6 +183,14 @@ export async function moveNotice(id: number, direction: "up" | "down"): Promise<
 // Gallery photos
 // ---------------------------------------------------------------------------
 
+// Assign the front slot atomically across all categories, including replacements.
+const frontPosition = "(SELECT COALESCE(MIN(position), 0) - 1 FROM gallery_photos)";
+
+function refreshGallery() {
+  revalidatePath("/admin/gallery");
+  revalidatePath("/gallery");
+}
+
 type Variants = { thumb: string; card: string; full: string; width: number; height: number };
 
 /** Uploads the three sizes the browser prepared (see image-tools.ts). */
@@ -213,11 +221,11 @@ export async function addGalleryPhoto(form: FormData): Promise<ActionResult> {
     const { DB } = await getEnv();
     await DB.prepare(
       `INSERT INTO gallery_photos (category, thumb, src_set, card_src_set, full, width, height, position)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, (SELECT COALESCE(MAX(position), -1) + 1 FROM gallery_photos WHERE category = ?1))`,
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ${frontPosition})`,
     )
       .bind(category, v.thumb, `${v.thumb} 960w`, `${v.card} 960w`, v.full, v.width, v.height)
       .run();
-    refresh();
+    refreshGallery();
     return { ok: true, message: "Photo added." };
   } catch (err) {
     return failure(err);
@@ -241,10 +249,7 @@ export async function updateGalleryPhoto(form: FormData): Promise<ActionResult> 
     const v = replacing ? await uploadVariants(form, category) : null;
     if (replacing && !v) return { ok: false, error: MSG.imageRequired };
 
-    const moved = category !== old.category;
-    const position = moved
-      ? "(SELECT COALESCE(MAX(position), -1) + 1 FROM gallery_photos WHERE category = ?1)"
-      : "position";
+    const position = replacing || category !== old.category ? frontPosition : "position";
     if (v) {
       await DB.prepare(
         `UPDATE gallery_photos SET category = ?1, thumb = ?2, src_set = ?3, card_src_set = ?4, full = ?5,
@@ -258,7 +263,7 @@ export async function updateGalleryPhoto(form: FormData): Promise<ActionResult> 
         .bind(category, id)
         .run();
     }
-    refresh();
+    refreshGallery();
     return { ok: true, message: "Photo updated." };
   } catch (err) {
     return failure(err);
@@ -276,7 +281,7 @@ export async function deleteGalleryPhoto(id: number): Promise<ActionResult> {
       .first<{ thumb: string; card_src_set: string; full: string }>();
     if (!row) return { ok: false, error: MSG.notFound };
     await deleteMedia([row.thumb, row.card_src_set, row.full]);
-    refresh();
+    refreshGallery();
     return { ok: true, message: "Photo deleted." };
   } catch (err) {
     return failure(err);

@@ -10,6 +10,13 @@ import { addGalleryPhoto, deleteGalleryPhoto, updateGalleryPhoto } from "../acti
 import { prepareGalleryImage } from "../image-tools";
 import { AdminDialog, ConfirmDialog, ImagePicker, StatusToast, useStatus } from "../ui";
 
+function notifyGallery() {
+  if (!("BroadcastChannel" in window)) return;
+  const channel = new BroadcastChannel("gallery");
+  channel.postMessage("changed");
+  channel.close();
+}
+
 const FAILED = "Could not save changes. Please try again.";
 const ALL = "all";
 const labelOf = (slug: string) => GALLERY_CATEGORIES.find((c) => c.slug === slug)?.adminLabel ?? slug;
@@ -47,7 +54,7 @@ function UploadForm({
   onCancel,
 }: {
   category: GallerySlug;
-  onDone: (message: string, ok: boolean) => void;
+  onDone: (message: string, ok: boolean, target: string) => void;
   onCancel: () => void;
 }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -80,7 +87,7 @@ function UploadForm({
       return;
     }
     const msg = `${added} ${added === 1 ? "photo" : "photos"} added to ${labelOf(target)}.`;
-    onDone(lastError ? `${msg} Some photos could not be added.` : msg, !lastError);
+    onDone(lastError ? `${msg} Some photos could not be added.` : msg, !lastError, target);
   }
 
   const busy = progress !== null;
@@ -149,7 +156,7 @@ function EditPhotoForm({
   onCancel,
 }: {
   photo: GalleryPhotoRecord;
-  onDone: (message: string) => void;
+  onDone: (message: string, target: string) => void;
   onCancel: () => void;
 }) {
   const [pending, startTransition] = useTransition();
@@ -166,7 +173,7 @@ function EditPhotoForm({
         data.set("id", String(photo.id));
         data.set("category", String(form.get("category")));
         const result = await updateGalleryPhoto(file ? await withVariants(data, file) : data);
-        if (result.ok) onDone(result.message);
+        if (result.ok) onDone(result.message, String(data.get("category")));
         else setError(result.error);
       } catch {
         setError(FAILED);
@@ -220,11 +227,17 @@ export function GalleryManager({ photos, filter, counts }: {
     })),
   ];
 
+  function showSaved(target: string) {
+    router.replace(filter === ALL ? "/admin/gallery" : `/admin/gallery?category=${target}`);
+    notifyGallery();
+  }
+
   const confirmDelete = () => {
     if (!deleting) return;
     startTransition(async () => {
       try {
         const r = await deleteGalleryPhoto(deleting.id);
+        if (r.ok) notifyGallery();
         setStatus(r.ok ? { ok: true, text: r.message } : { ok: false, text: r.error });
       } catch {
         setStatus({ ok: false, text: FAILED });
@@ -315,7 +328,8 @@ export function GalleryManager({ photos, filter, counts }: {
         <UploadForm
           category={filter === ALL ? GALLERY_CATEGORIES[0].slug : filter}
           onCancel={() => setUploading(false)}
-          onDone={(text, ok) => {
+          onDone={(text, ok, target) => {
+            showSaved(target);
             setUploading(false);
             setStatus({ ok, text });
           }}
@@ -326,7 +340,8 @@ export function GalleryManager({ photos, filter, counts }: {
         {editing ? (
           <EditPhotoForm
             onCancel={() => setEditing(null)}
-            onDone={(text) => {
+            onDone={(text, target) => {
+              showSaved(target);
               setEditing(null);
               setStatus({ ok: true, text });
             }}

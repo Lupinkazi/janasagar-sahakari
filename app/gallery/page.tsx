@@ -1,7 +1,8 @@
+import { GallerySync } from "./GallerySync";
 import { isGallerySlug } from "@/lib/content/gallery-categories";
 import type { Metadata } from "next";
 import { Pagination } from "../Pagination";
-import { listGalleryCategories, pageWindow, PAGE_SIZE, type PageQuery } from "@/lib/server/content";
+import { galleryRevision, listGalleryPhotos, pageWindow, PAGE_SIZE, type PageQuery } from "@/lib/server/content";
 import { Suspense } from "react";
 import { PageShell } from "../PageShell";
 import { GalleryView } from "./GalleryView";
@@ -12,15 +13,17 @@ export const metadata: Metadata = { title: "ग्यालरी | जनसा
 async function Gallery({ searchParams }: PageQuery) {
   const query = await searchParams;
   const category = isGallerySlug(query.category) ? query.category : undefined;
+  const revision = await galleryRevision();
   const { page, pages, count, offset } = await pageWindow("gallery_photos", query, category);
   // Keep both sides of the All corridor populated, even with one photo over a page boundary.
   // Category tabs and admin lists retain their fixed page size.
   const start = category ? offset : Math.floor(((page - 1) * count) / pages);
   const limit = category ? PAGE_SIZE : Math.floor((page * count) / pages) - start;
-  const categories = await listGalleryCategories(start, category, limit);
+  const records = await listGalleryPhotos(start, category, limit);
   return (
     <>
-      <GalleryView key={page} activeSlug={category ?? "all"} categories={categories} />
+      <GallerySync revision={revision} />
+      <GalleryView key={JSON.stringify([page, category, revision])} activeSlug={category ?? "all"} records={records} />
       <Pagination page={page} pages={pages} category={category} />
     </>
   );
